@@ -1,7 +1,9 @@
 """Kiểm thử tự động — chạy: python -m unittest -v test_thuat_toan.py
 Mỗi chức năng tối thiểu 1 ca thường + 1 ca biên. Bảng kiểm thử trong báo cáo lấy từ file này."""
+import io
 import os
 import unittest
+from datetime import datetime
 
 import thuat_toan as tt
 
@@ -16,7 +18,27 @@ except ImportError:  # networkx chỉ dùng để ĐỐI CHIẾU, không phải 
 
 def doc(ten):
     with open(os.path.join(MAU, ten), "rb") as f:
-        return tt.doc_csv(f.read(), ten)
+        return tt.doc_tep(f.read(), ten)
+
+
+def tao_xlsx(cac_trang):
+    """Tạo tệp .xlsx trong bộ nhớ: cac_trang = [(tên trang, [hàng, ...]), ...]."""
+    from openpyxl import Workbook
+    wb = Workbook()
+    wb.remove(wb.active)
+    for ten, hang in cac_trang:
+        ws = wb.create_sheet(ten)
+        for h in hang:
+            ws.append(h)
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+try:
+    import openpyxl  # noqa: F401
+except ImportError:
+    openpyxl = None
 
 
 class KiemThu(unittest.TestCase):
@@ -25,7 +47,7 @@ class KiemThu(unittest.TestCase):
         cls.kq = doc("giao_dich_mau.csv")
         cls.G = tt.tao_do_thi(cls.kq["giao_dich"])
 
-    # ---- UC-01 Nạp CSV
+    # ---- UC-01 Nạp tệp CSV
     def test_uc01_tep_hop_le(self):
         self.assertTrue(self.kq["ok"])
         self.assertEqual((self.kq["tong_dong"], len(self.kq["giao_dich"]), len(self.kq["loi"])), (37, 37, 0))
@@ -49,6 +71,48 @@ class KiemThu(unittest.TestCase):
             kq = tt.doc_csv(f.read().replace(",", ";"))
         self.assertTrue(kq["ok"])
         self.assertEqual((kq["dau_phan_cach"], len(kq["giao_dich"])), (";", 37))
+
+    # ---- UC-01 Nạp tệp Excel (.xlsx)
+    @unittest.skipIf(openpyxl is None, "chưa cài openpyxl")
+    def test_uc01_excel_cung_ket_qua_voi_csv(self):
+        for ten in ("giao_dich_mau", "giao_dich_co_loi", "giao_dich_thieu_cot"):
+            a, b = doc(ten + ".csv"), doc(ten + ".xlsx")
+            self.assertEqual((b["loai_tep"], b["ok"]), ("Excel", a["ok"]))
+            self.assertEqual(a["giao_dich"], b["giao_dich"])
+            self.assertEqual([(e["dong"], e["ly_do"]) for e in a["loi"]], [(e["dong"], e["ly_do"]) for e in b["loi"]])
+
+    @unittest.skipIf(openpyxl is None, "chưa cài openpyxl")
+    def test_uc01_bien_excel_o_so_ngay_gio_trang_tinh_dong_trong(self):
+        cot = ["ma_giao_dich", "tai_khoan_gui", "tai_khoan_nhan", "so_tien", "thoi_gian"]
+        noi_dung = tao_xlsx([
+            ("GhiChu", [["Bảng này không phải dữ liệu"]]),          # trang đầu thiếu cột -> bỏ qua
+            ("Data", [cot,
+                      ["GD1", "tk01", "TK02", 48500000.0, datetime(2026, 11, 1, 14, 54)],   # ô số thực, ô ngày giờ
+                      [None, None, None, None, None],                                      # dòng trống
+                      ["GD2", "TK02", "TK03", 1000.5, "01/11/2026 15:00"],                 # số lẻ -> lỗi
+                      [3, "TK03", "TK01", "2.000.000", "01/11/2026 15:30:05"]]),           # mã là số
+        ])
+        kq = tt.doc_tep(noi_dung, "thu.xlsx")
+        self.assertTrue(kq["ok"])
+        self.assertEqual(kq["trang_tinh"], "Data")
+        self.assertEqual([g["ma"] for g in kq["giao_dich"]], ["GD1", "3"])
+        self.assertEqual((kq["giao_dich"][0]["gui"], kq["giao_dich"][0]["so_tien"]), ("TK01", 48500000))
+        self.assertEqual(kq["giao_dich"][0]["thoi_gian"], datetime(2026, 11, 1, 14, 54))
+        self.assertEqual([e["dong"] for e in kq["loi"]], [4])            # số dòng đúng như trong Excel
+
+    def test_uc01_bien_sai_loai_tep_va_tep_hong(self):
+        for noi_dung, ten in ((b"%PDF-1.4", "baocao.pdf"), (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "cu.xls"),
+                              (b"PK\x03\x04 khong phai excel", "hong.xlsx")):
+            kq = tt.doc_tep(noi_dung, ten)
+            self.assertFalse(kq["ok"])
+            self.assertEqual(kq["ma_loi"], tt.EX_TEP)
+        self.assertIn(".xls", tt.doc_tep(b"\xd0\xcf\x11\xe0", "a.xlsx")["thong_bao"])   # tệp đặt mật khẩu
+
+    def test_uc01_csv_bang_ma_windows(self):
+        dong = "ma_giao_dich;tai_khoan_gui;tai_khoan_nhan;so_tien;thoi_gian\nGD-Hà-01;TK01;TK02;100000;01/11/2026 14:54\n"
+        kq = tt.doc_tep(dong.encode("cp1258"), "excel_vn.csv")
+        self.assertTrue(kq["ok"])
+        self.assertEqual((kq["loai_tep"], kq["dau_phan_cach"], kq["giao_dich"][0]["ma"]), ("CSV", ";", "GD-Hà-01"))
 
     # ---- UC-02 Tìm liên hệ trong k bước (BFS)
     def test_uc02_lien_he_k3(self):

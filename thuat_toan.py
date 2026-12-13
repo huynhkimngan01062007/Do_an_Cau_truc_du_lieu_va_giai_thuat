@@ -19,8 +19,9 @@ import random
 import re
 import statistics
 import time
+import zipfile
 from collections import deque
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 # ---------------------------------------------------------------- 0. HẰNG SỐ & KẾT QUẢ
 COT_BAT_BUOC = {
@@ -34,6 +35,8 @@ DINH_DANG_THOI_GIAN = ("%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M",
                        "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S")
 K_MAC_DINH, K_TOI_DA = 3, 6
 GIOI_HAN_DONG = 50_000
+DUOI_CSV = (".csv", ".txt")
+DUOI_EXCEL = (".xlsx", ".xlsm")
 
 # Mã thông báo dùng chung (C-05)
 EX_TEP = "EX-01"          # tệp không đọc được / sai cấu trúc
@@ -93,15 +96,17 @@ def _doc_so_tien(chuoi: str):
     return None
 
 
-def kiem_tra_hop_le(dong_tho: list[dict]) -> tuple[list[dict], list[dict]]:
+def kiem_tra_hop_le(dong_tho: list[dict], so_dong_that: list[int] | None = None) -> tuple[list[dict], list[dict]]:
     """Kiểm tra từng dòng (đã có tên cột chuẩn). Trả về (giao dịch hợp lệ, danh sách lỗi).
 
-    Mã giao dịch trùng được phát hiện bằng set -> O(1) trung bình mỗi dòng.
+    Dùng chung cho tệp CSV và tệp Excel: quy tắc kiểm tra chỉ nằm ở một chỗ.
+    Mã giao dịch trùng được phát hiện bằng dict (bảng băm) -> O(1) trung bình mỗi dòng.
+    so_dong_that: số dòng thật trong tệp của từng phần tử (mặc định: dòng 1 là tiêu đề).
     Mỗi lỗi: {"dong": số dòng trong tệp, "ma_giao_dich", "ly_do"}.
     """
     hop_le, loi, da_gap = [], [], {}
     for chi_so, dong in enumerate(dong_tho):
-        so_dong = chi_so + 2  # dòng 1 là tiêu đề
+        so_dong = so_dong_that[chi_so] if so_dong_that else chi_so + 2  # dòng 1 là tiêu đề
         ma = str(dong.get("ma_giao_dich") or "").strip()
         gui = str(dong.get("tai_khoan_gui") or "").strip().upper()
         nhan = str(dong.get("tai_khoan_nhan") or "").strip().upper()
@@ -135,10 +140,37 @@ def kiem_tra_hop_le(dong_tho: list[dict]) -> tuple[list[dict], list[dict]]:
     return hop_le, loi
 
 
+def _ket_qua_rong(ten_tep, loai_tep, **them):
+    return dict(ten_tep=ten_tep, loai_tep=loai_tep, tong_dong=0, giao_dich=[], loi=[],
+                dau_phan_cach=None, trang_tinh=None, **them)
+
+
+def _xu_ly_bang(tieu_de: list[str], dong_tho: list[dict], so_dong_that: list[int], ten_tep: str,
+                loai_tep: str, **them) -> dict:
+    """Bước chung sau khi đã đọc tệp thành (tiêu đề, các dòng): kiểm tra cột rồi kiểm tra từng dòng."""
+    thong_tin = dict(ten_tep=ten_tep, loai_tep=loai_tep, dau_phan_cach=None, trang_tinh=None)
+    thong_tin.update(them)
+    rong = dict(tong_dong=0, giao_dich=[], loi=[], **thong_tin)
+    thieu = [ten for cot, ten in COT_BAT_BUOC.items() if cot not in tieu_de]
+    if thieu:
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} thiếu cột bắt buộc: " + ", ".join(thieu) + ".", **rong)
+    if len(dong_tho) > GIOI_HAN_DONG:
+        return ket_qua(False, EX_TEP, f"Tệp vượt giới hạn {GIOI_HAN_DONG:,} dòng.", **rong)
+    if not dong_tho:
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} mới có dòng tên cột, chưa có giao dịch nào: hãy điền giao dịch từ dòng 2.", **rong)
+
+    hop_le, loi = kiem_tra_hop_le(dong_tho, so_dong_that)
+    if not hop_le:
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} không có dòng giao dịch hợp lệ nào.",
+                       **{**rong, "tong_dong": len(dong_tho), "loi": loi})
+    return ket_qua(True, None, "", **{**rong, "tong_dong": len(dong_tho), "giao_dich": hop_le, "loi": loi})
+
+
 def doc_csv(noi_dung, ten_tep: str = "tep.csv") -> dict:
     """UC-01 -> OUT-01. Đọc CSV (bytes hoặc str), tự nhận dấu phân cách ',' hoặc ';'.
 
-    Trả về ket_qua(ok, ..., ten_tep, tong_dong, giao_dich, loi, dau_phan_cach).
+    Nhận bytes để tự thử bảng mã: UTF-8 (có/không BOM), Windows-1258 (Excel tiếng Việt), Latin-1.
+    Trả về ket_qua(ok, ..., ten_tep, loai_tep, tong_dong, giao_dich, loi, dau_phan_cach, trang_tinh).
     """
     if isinstance(noi_dung, bytes):
         for ma_hoa in ("utf-8-sig", "cp1258", "latin-1"):
@@ -147,32 +179,117 @@ def doc_csv(noi_dung, ten_tep: str = "tep.csv") -> dict:
                 break
             except UnicodeDecodeError:
                 continue
-    noi_dung = noi_dung.lstrip("﻿")
-    rong = dict(ten_tep=ten_tep, tong_dong=0, giao_dich=[], loi=[], dau_phan_cach=",")
+    noi_dung = noi_dung.lstrip("\ufeff")
     if not noi_dung.strip():
-        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} rỗng, không có dòng tiêu đề.", **rong)
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} rỗng, không có dòng tiêu đề.", **_ket_qua_rong(ten_tep, "CSV"))
 
     dong_dau = noi_dung.splitlines()[0]
     phan_cach = ";" if dong_dau.count(";") > dong_dau.count(",") else ","
     doc = csv.DictReader(io.StringIO(noi_dung), delimiter=phan_cach)
     tieu_de = [(c or "").strip().lower() for c in (doc.fieldnames or [])]
-    thieu = [ten for cot, ten in COT_BAT_BUOC.items() if cot not in tieu_de]
-    if thieu:
-        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} thiếu cột bắt buộc: " + ", ".join(thieu) + ".",
-                       **{**rong, "dau_phan_cach": phan_cach})
     doc.fieldnames = tieu_de
-    dong_tho = list(doc)
-    if len(dong_tho) > GIOI_HAN_DONG:
-        return ket_qua(False, EX_TEP, f"Tệp vượt giới hạn {GIOI_HAN_DONG:,} dòng.", **rong)
-    if not dong_tho:
-        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} chỉ có dòng tiêu đề, chưa có giao dịch.", **rong)
+    dong_tho, so_dong = [], []
+    for dong in doc:                      # DictReader tự bỏ qua dòng trống
+        dong_tho.append(dong)
+        so_dong.append(doc.line_num)      # số dòng thật trong tệp, để báo lỗi đúng chỗ
+        if len(dong_tho) > GIOI_HAN_DONG:
+            break
+    return _xu_ly_bang(tieu_de, dong_tho, so_dong, ten_tep, "CSV", dau_phan_cach=phan_cach)
 
-    hop_le, loi = kiem_tra_hop_le(dong_tho)
-    if not hop_le:
-        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} không có dòng giao dịch hợp lệ nào.",
-                       ten_tep=ten_tep, tong_dong=len(dong_tho), giao_dich=[], loi=loi, dau_phan_cach=phan_cach)
-    return ket_qua(True, None, "", ten_tep=ten_tep, tong_dong=len(dong_tho),
-                   giao_dich=hop_le, loi=loi, dau_phan_cach=phan_cach)
+
+def _chuan_hoa_o(gia_tri) -> str:
+    """Đưa giá trị một ô Excel về chuỗi giống như khi đọc từ CSV.
+
+    Ô số 48500000.0 -> "48500000"; ô ngày giờ -> "dd/mm/yyyy hh:mm"; ô trống -> "".
+    """
+    if gia_tri is None:
+        return ""
+    if isinstance(gia_tri, bool):
+        return str(gia_tri)
+    if isinstance(gia_tri, datetime):
+        return gia_tri.strftime("%d/%m/%Y %H:%M:%S" if gia_tri.second else "%d/%m/%Y %H:%M")
+    if isinstance(gia_tri, date):
+        return gia_tri.strftime("%d/%m/%Y 00:00")
+    if isinstance(gia_tri, float) and gia_tri.is_integer():
+        return str(int(gia_tri))
+    return str(gia_tri).strip()
+
+
+def doc_excel(noi_dung: bytes, ten_tep: str = "tep.xlsx") -> dict:
+    """UC-01 -> OUT-01. Đọc tệp Excel .xlsx (bytes) bằng openpyxl.
+
+    Lấy trang tính đầu tiên có đủ 5 cột bắt buộc; dòng không trống đầu tiên là dòng tiêu đề.
+    Mọi ô được chuẩn hóa bằng _chuan_hoa_o rồi kiểm tra bằng đúng hàm kiem_tra_hop_le như CSV.
+    """
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return ket_qua(False, EX_TEP, "Máy chưa cài thư viện openpyxl nên chưa đọc được tệp Excel.",
+                       **_ket_qua_rong(ten_tep, "Excel"))
+    try:
+        wb = load_workbook(io.BytesIO(noi_dung), read_only=True, data_only=True)
+    except (zipfile.BadZipFile, KeyError, ValueError, OSError) as e:
+        return ket_qua(False, EX_TEP, f"Không mở được tệp Excel {ten_tep}: tệp bị hỏng hoặc không đúng định dạng .xlsx.",
+                       **_ket_qua_rong(ten_tep, "Excel", chi_tiet=type(e).__name__))
+    except Exception as e:  # openpyxl có thể ném nhiều loại lỗi khác nhau với tệp hỏng
+        return ket_qua(False, EX_TEP, f"Không mở được tệp Excel {ten_tep}: tệp bị hỏng hoặc không đúng định dạng .xlsx.",
+                       **_ket_qua_rong(ten_tep, "Excel", chi_tiet=type(e).__name__))
+
+    try:
+        ung_vien = None                     # (tên trang, tiêu đề, các dòng, số dòng)
+        for ws in wb.worksheets:
+            tieu_de, dong_tho, so_dong = None, [], []
+            for so, hang in enumerate(ws.iter_rows(values_only=True), start=1):
+                o = [_chuan_hoa_o(v) for v in hang]
+                if not any(o):
+                    continue                # bỏ qua dòng trống
+                if tieu_de is None:
+                    tieu_de = [x.lower() for x in o]
+                    continue
+                dong_tho.append(dict(zip(tieu_de, o)))
+                so_dong.append(so)
+                if len(dong_tho) > GIOI_HAN_DONG:
+                    break
+            if tieu_de is None:
+                continue                    # trang tính trống
+            du_cot = all(cot in tieu_de for cot in COT_BAT_BUOC)
+            if ung_vien is None or (du_cot and not ung_vien[4]):
+                ung_vien = (ws.title, tieu_de, dong_tho, so_dong, du_cot)
+            if du_cot:
+                break
+    finally:
+        wb.close()
+
+    if ung_vien is None:
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} không có dữ liệu ở trang tính nào.",
+                       **_ket_qua_rong(ten_tep, "Excel"))
+    ten_trang, tieu_de, dong_tho, so_dong, _ = ung_vien
+    return _xu_ly_bang(tieu_de, dong_tho, so_dong, ten_tep, "Excel", trang_tinh=ten_trang)
+
+
+def doc_tep(noi_dung, ten_tep: str = "tep.csv") -> dict:
+    """UC-01: điểm vào chung. Nhận diện loại tệp theo đuôi và nội dung rồi gọi doc_csv hoặc doc_excel.
+
+    - .xlsx / .xlsm (hoặc nội dung bắt đầu bằng 'PK' - định dạng zip của Excel) -> doc_excel
+    - .csv / .txt -> doc_csv
+    - .xls (Excel 97-2003) hoặc tệp Excel đặt mật khẩu -> báo lưu lại thành .xlsx
+    - đuôi khác -> từ chối (EX-01)
+    """
+    ten = (ten_tep or "tep").lower()
+    duoi = ten[ten.rfind("."):] if "." in ten else ""
+    dau = noi_dung[:8] if isinstance(noi_dung, bytes) else b""
+    if dau.startswith(b"\xd0\xcf\x11\xe0") or duoi == ".xls":
+        return ket_qua(False, EX_TEP, f"Tệp {ten_tep} là Excel đời cũ (.xls) hoặc đang được đặt mật khẩu. "
+                       "Hãy mở bằng Excel, bỏ mật khẩu nếu có, rồi chọn Lưu thành › Excel Workbook (.xlsx).",
+                       **_ket_qua_rong(ten_tep, "Excel"))
+    if duoi in DUOI_EXCEL or dau.startswith(b"PK"):
+        if not isinstance(noi_dung, bytes):
+            return ket_qua(False, EX_TEP, f"Tệp {ten_tep} phải được đọc dạng nhị phân.", **_ket_qua_rong(ten_tep, "Excel"))
+        return doc_excel(noi_dung, ten_tep)
+    if duoi in DUOI_CSV or duoi == "":
+        return doc_csv(noi_dung, ten_tep)
+    return ket_qua(False, EX_TEP, f"Không đọc được tệp {ten_tep}: chỉ nhận tệp .csv hoặc .xlsx.",
+                   **_ket_qua_rong(ten_tep, duoi.lstrip(".").upper() or "?"))
 
 
 # ---------------------------------------------------------------- 2. CẤU TRÚC DỮ LIỆU
