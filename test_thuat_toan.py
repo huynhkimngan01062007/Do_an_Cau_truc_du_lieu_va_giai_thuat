@@ -47,7 +47,7 @@ class KiemThu(unittest.TestCase):
         cls.kq = doc("giao_dich_mau.csv")
         cls.G = tt.tao_do_thi(cls.kq["giao_dich"])
 
-    # ---- UC-01 Nạp tệp CSV
+    # ---- Chức năng 1: Nạp tệp CSV
     def test_uc01_tep_hop_le(self):
         self.assertTrue(self.kq["ok"])
         self.assertEqual((self.kq["tong_dong"], len(self.kq["giao_dich"]), len(self.kq["loi"])), (37, 37, 0))
@@ -72,7 +72,7 @@ class KiemThu(unittest.TestCase):
         self.assertTrue(kq["ok"])
         self.assertEqual((kq["dau_phan_cach"], len(kq["giao_dich"])), (";", 37))
 
-    # ---- UC-01 Nạp tệp Excel (.xlsx)
+    # ---- Chức năng 1: Nạp tệp Excel (.xlsx)
     @unittest.skipIf(openpyxl is None, "chưa cài openpyxl")
     def test_uc01_excel_cung_ket_qua_voi_csv(self):
         for ten in ("giao_dich_mau", "giao_dich_co_loi", "giao_dich_thieu_cot"):
@@ -114,7 +114,7 @@ class KiemThu(unittest.TestCase):
         self.assertTrue(kq["ok"])
         self.assertEqual((kq["loai_tep"], kq["dau_phan_cach"], kq["giao_dich"][0]["ma"]), ("CSV", ";", "GD-Hà-01"))
 
-    # ---- UC-02 Tìm liên hệ trong k bước (BFS)
+    # ---- Chức năng 2: Tìm liên hệ trong k bước (BFS)
     def test_uc02_lien_he_k3(self):
         kq = tt.tim_lien_he(self.G, "tk0045", 3)  # chấp nhận chữ thường
         self.assertTrue(kq["ok"])
@@ -129,7 +129,7 @@ class KiemThu(unittest.TestCase):
         self.assertEqual(tt.tim_lien_he(None, "TK0045", 3)["ma_loi"], tt.EX_CHUA_CO_DO_THI)
         self.assertEqual(tt.tim_lien_he(self.G, "TK3055", 6)["lien_he"][0]["tai_khoan"], "TK3001")
 
-    # ---- UC-03 Đường đi A -> B (BFS)
+    # ---- Chức năng 3: Đường đi A -> B (BFS)
     def test_uc03_duong_di_it_chang_nhat(self):
         kq = tt.tim_duong_di(self.G, "TK0045", "TK0912")
         self.assertEqual(kq["duong_di"], ["TK0045", "TK0264", "TK0450", "TK0912"])
@@ -145,7 +145,7 @@ class KiemThu(unittest.TestCase):
         self.assertFalse(tt.tim_duong_di(self.G, "TK1102", "TK2010")["co_duong_nguoc"])
         self.assertEqual(tt.tim_duong_di(self.G, "TK0045", "TKXXXX")["ma_loi"], tt.EX_TK_KHONG_TON_TAI)
 
-    # ---- UC-04 Phân nhóm (DFS)
+    # ---- Chức năng 4: Phân nhóm (DFS)
     def test_uc04_nhom_lien_ket(self):
         nhom = tt.nhom_lien_ket(self.G)["nhom"]
         self.assertEqual([len(n["tai_khoan"]) for n in nhom], [17, 6, 3, 2])
@@ -158,7 +158,72 @@ class KiemThu(unittest.TestCase):
         self.assertEqual([n["tai_khoan"] for n in tt.nhom_lien_ket(G)["nhom"]], [["X", "Y"]])
         self.assertEqual(tt.nhom_lien_ket(None)["ma_loi"], tt.EX_CHUA_CO_DO_THI)
 
-    # ---- UC-05 Thống kê
+    def test_uc03_moi_tuyen_tu_a_toi_b(self):
+        """Bức tranh đầy đủ của đường đi: mọi tài khoản trên một tuyến A -> B, gồm cả tuyến ngắn nhất."""
+        kq = tt.tim_duong_di(self.G, "TK0045", "TK0912")
+        self.assertTrue(set(kq["duong_di"]) <= set(kq["moi_tuyen"]))
+        for tk in kq["moi_tuyen"]:   # A đến được tk và tk đến được B
+            self.assertIn(tk, tt.bfs(self.G, "TK0045")["khoang_cach"])
+            self.assertIn("TK0912", tt.bfs(self.G, tk)["khoang_cach"])
+        self.assertIn("TK0187", kq["moi_tuyen"])   # tuyến dài hơn qua TK0187 -> TK0233 -> TK0391
+
+    def test_bfs_thoi_gian_tren_du_lieu_mau(self):
+        """Xét thứ tự thời gian: mỗi chặng phải có giao dịch không sớm hơn lúc tiền tới tài khoản gửi."""
+        thuong = tt.tim_lien_he(self.G, "TK0128", 6)
+        theo_tg = tt.tim_lien_he(self.G, "TK0128", 6, theo_thoi_gian=True)
+        self.assertEqual([x["tai_khoan"] for x in theo_tg["lien_he"]], ["TK0045", "TK0156", "TK0187"])
+        self.assertLess(len(theo_tg["lien_he"]), len(thuong["lien_he"]))
+        kq = tt.tim_duong_di(self.G, "TK0128", "TK0912", theo_thoi_gian=True)
+        self.assertFalse(kq["ok"])
+        self.assertIn("thứ tự thời gian", kq["thong_bao"])
+        dd = tt.tim_duong_di(self.G, "TK0045", "TK0912", theo_thoi_gian=True)
+        moc = None
+        for c in dd["cac_chang"]:     # từng chặng nối tiếp nhau theo thời gian
+            ts = [g["thoi_gian"] for g in c["giao_dich"] if moc is None or g["thoi_gian"] >= moc]
+            self.assertTrue(ts)
+            moc = min(ts)
+
+    def test_bfs_thoi_gian_xet_lai_khi_toi_som_hon(self):
+        """A->B lúc 10h (1 chặng) nhưng A->C->B tới B lúc 2h (2 chặng); B->D lúc 5h.
+        Chỉ đường tới B sớm hơn mới đi tiếp được tới D, nên D cách A 3 chặng."""
+        dong = [("A", "B", "10"), ("A", "C", "01"), ("C", "B", "02"), ("B", "D", "05")]
+        G = tt.tao_do_thi(tt.kiem_tra_hop_le([
+            {"ma_giao_dich": f"GD{i}", "tai_khoan_gui": a, "tai_khoan_nhan": b, "so_tien": "1000000",
+             "thoi_gian": f"01/11/2026 {h}:00"} for i, (a, b, h) in enumerate(dong)])[0])
+        r = tt.bfs_thoi_gian(G, "A")
+        self.assertEqual(r["buoc"], {"A": 0, "B": 1, "C": 1, "D": 3})
+        duong, _ = tt.dung_duong_thoi_gian(G, r, "D")
+        self.assertEqual(duong, ["A", "C", "B", "D"])
+        self.assertEqual(tt.bfs(G, "A")["khoang_cach"]["D"], 2)  # BFS thường: D cách 2 chặng (bỏ qua thời gian)
+
+    def test_loc_theo_khoang_thoi_gian(self):
+        """Khoảng ngày xét: chỉ giữ giao dịch có ngày trong [từ, đến]; mọi chức năng dùng đồ thị đã lọc."""
+        k = tt.loc_theo_khoang(self.G)                       # không chọn gì: giữ nguyên đồ thị
+        self.assertIs(k["do_thi"], self.G)
+        self.assertEqual((k["so_gd_xet"], str(k["ngay_dau"]), str(k["ngay_cuoi"])), (37, "2026-11-01", "2026-11-10"))
+        k = tt.loc_theo_khoang(self.G, "2026-11-01", "2026-11-03")
+        H = k["do_thi"]
+        self.assertEqual((k["so_gd_xet"], len(H.tai_khoan)), (10, 8))
+        self.assertTrue(all(g["thoi_gian"].day <= 3 for g in H.giao_dich.values()))
+        self.assertEqual(len(tt.nhom_lien_ket(H)["nhom"]), 1)
+        self.assertEqual(tt.loc_theo_khoang(self.G, "2026-11-03", "2026-11-01")["so_gd_xet"], 10)   # đảo ngày vẫn hiểu
+        rong = tt.loc_theo_khoang(self.G, "2026-12-01", "2026-12-31")
+        self.assertEqual((rong["so_gd_xet"], len(rong["do_thi"].tai_khoan)), (0, 0))
+        self.assertEqual(tt.loc_theo_khoang(self.G, "sai", "")["so_gd_xet"], 37)                   # ngày sai: bỏ qua
+
+    def test_uc04_cay_dfs(self):
+        """Cây DFS: mỗi nhóm có đúng (số tài khoản − 1) bước đi, mỗi bước là một giao dịch có thật (chiều nào cũng được)."""
+        cap = set(self.G.cap_canh())
+        for n in tt.nhom_lien_ket(self.G)["nhom"]:
+            self.assertEqual(len(n["canh_dfs"]), len(n["tai_khoan"]) - 1)
+            da_tham = {n["thu_tu_dfs"][0]}
+            for a, b in n["canh_dfs"]:
+                self.assertTrue((a, b) in cap or (b, a) in cap)
+                self.assertIn(a, da_tham)      # DFS chỉ đi tiếp từ tài khoản đã thăm
+                da_tham.add(b)
+            self.assertEqual(da_tham, set(n["tai_khoan"]))
+
+    # ---- Chức năng 5: Thống kê
     def test_uc05_dem_ban_ghi_khong_dem_lang_gieng(self):
         tk = {d["tai_khoan"]: d for d in tt.thong_ke(self.G)["dong"]}
         self.assertEqual(tk["TK0045"]["so_gd_gui"], 4)   # gửi TK0187 hai lần -> đếm 2, cộng TK0203, TK0264
@@ -171,7 +236,7 @@ class KiemThu(unittest.TestCase):
         self.assertEqual([d["so_gd_nhan"] for d in dong], sorted((d["so_gd_nhan"] for d in dong), reverse=True))
         self.assertEqual(tt.thong_ke(self.G, tu_khoa="ZZZ")["dong"], [])
 
-    # ---- UC-06 Bảng gốc và bố cục sơ đồ
+    # ---- Chức năng 6: Bảng gốc và bố cục sơ đồ
     def test_uc06_loc_giao_dich_va_bo_cuc(self):
         self.assertEqual(len(tt.loc_giao_dich(self.G, cap=("TK0045", "TK0187"))["giao_dich"]), 2)
         self.assertEqual(len(tt.loc_giao_dich(self.G)["giao_dich"]), 37)
