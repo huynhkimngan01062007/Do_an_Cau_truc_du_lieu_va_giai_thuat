@@ -18,7 +18,7 @@ import thuat_toan as tt
 THU_MUC = os.path.dirname(os.path.abspath(__file__))
 TEN_DE_TAI = "Mô hình hóa và tra cứu quan hệ chuyển tiền giữa các tài khoản"
 THONG_TIN_NHOM = {                                   # <- nhóm sửa phần này nếu có thay đổi
-    "ten_nhom": "BAF713_2611_1_D01_Nhom08",
+    "ten_nhom": "Nhóm 8 – Lớp BAF713_2611_1_D01",
     "de_tai": "Đề tài 30",
     "thanh_vien": [
         {"mssv": "031041250052", "ho_ten": "Huỳnh Kim Ngân", "vai_tro": "Nhóm trưởng", "phan_cong": "Phân công công việc cho nhóm; tìm tài liệu về BFS và DFS; góp ý phần phân tích đề bài; thiết kế giao diện mẫu; viết báo cáo", "dong_gop": "20%"},
