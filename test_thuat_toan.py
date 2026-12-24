@@ -211,6 +211,23 @@ class KiemThu(unittest.TestCase):
         self.assertEqual((rong["so_gd_xet"], len(rong["do_thi"].tai_khoan)), (0, 0))
         self.assertEqual(tt.loc_theo_khoang(self.G, "sai", "")["so_gd_xet"], 37)                   # ngày sai: bỏ qua
 
+    def test_uc02_khong_gioi_han_so_buoc(self):
+        """Chọn "Tất cả" (k = 0): BFS đi hết, thấy cả chuỗi 8 bước TK0128 -> ... -> TK0733."""
+        kq = tt.tim_lien_he(self.G, "TK0128", 0)
+        self.assertIsNone(kq["k"])
+        self.assertEqual(kq["xa_nhat"], 8)
+        cuoi = kq["lien_he"][-1]
+        self.assertEqual((cuoi["tai_khoan"], cuoi["so_buoc"]), ("TK0733", 8))
+        self.assertEqual(len(kq["lien_he"]), len(tt.bfs(self.G, "TK0128")["khoang_cach"]) - 1)
+        self.assertEqual(tt.tim_lien_he(self.G, "TK0128", 10)["k"], 10)          # không còn ép về 6
+        self.assertEqual(tt.tim_lien_he(self.G, "TK0128", "tat_ca")["xa_nhat"], 8)
+        self.assertEqual(tt.tim_lien_he(self.G, "TK0128", 6)["xa_nhat"], 6)       # chọn 6 bước thì dừng ở bước 6
+
+    def test_uc03_moi_tuyen_khong_tinh_phan_sau_b(self):
+        """TK0391, TK0577, TK0620 chỉ tới được sau khi đã qua TK0233, nên không nằm trên tuyến TK0045 -> TK0233."""
+        kq = tt.tim_duong_di(self.G, "TK0045", "TK0233")
+        self.assertEqual(kq["moi_tuyen"], ["TK0045", "TK0187", "TK0203", "TK0233"])
+
     def test_uc04_cay_dfs(self):
         """Cây DFS: mỗi nhóm có đúng (số tài khoản − 1) bước đi, mỗi bước là một giao dịch có thật (chiều nào cũng được)."""
         cap = set(self.G.cap_canh())

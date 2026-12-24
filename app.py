@@ -21,12 +21,13 @@ THONG_TIN_NHOM = {                                   # <- nhóm sửa phần nà
     "ten_nhom": "BAF713_2611_1_D01_Nhom08",
     "de_tai": "Đề tài 30",
     "thanh_vien": [
-        {"mssv": "031041250052", "ho_ten": "Huỳnh Kim Ngân", "vai_tro": "Nhóm trưởng", "phan_cong": "Điều phối nhóm; Chương 1, 2, 9; tổng hợp notebook (Phần 0–2, 10), GitHub và triển khai Streamlit; thuyết trình phần 1: bài toán và mục tiêu", "dong_gop": "20%"},
-        {"mssv": "031041250036", "ho_ten": "Nguyễn Thuỳ Thiên Lan", "vai_tro": "Thành viên", "phan_cong": "Dữ liệu mô phỏng và tiền xử lý (doc_tep, doc_csv, doc_excel; tệp mẫu CSV và Excel), lớp đồ thị danh sách kề; Chương 3, mục 4.1–4.3; notebook Phần 4; thuyết trình phần 2: dữ liệu và CTDL", "dong_gop": "20%"},
-        {"mssv": "031041250023", "ho_ten": "Thái Hoàng Thu Huệ", "vai_tro": "Thành viên", "phan_cong": "BFS, DFS, đường đi, thống kê và mã giả; mục 4.4, Chương 5; notebook Phần 3, 5; thuyết trình phần 3: giải thuật và độ phức tạp", "dong_gop": "20%"},
-        {"mssv": "031041250054", "ho_ten": "Nguyễn Diệu Ngân", "vai_tro": "Thành viên", "phan_cong": "Ứng dụng Streamlit (app.py, giao diện, sơ đồ mạng lưới); Chương 6; notebook Phần 8; thuyết trình phần 4: demo chương trình", "dong_gop": "20%"},
-        {"mssv": "031041250046", "ho_ten": "Nguyễn Ngọc Trà Mi", "vai_tro": "Thành viên", "phan_cong": "Kiểm thử tự động và thực nghiệm hiệu năng; Chương 7, 8; slide thuyết trình; notebook Phần 6, 7, 9; thuyết trình phần 5: kết quả, hạn chế, hướng phát triển", "dong_gop": "20%"},
+        {"mssv": "031041250052", "ho_ten": "Huỳnh Kim Ngân", "vai_tro": "Nhóm trưởng", "phan_cong": "Tìm hiểu ý tưởng và tài liệu BFS, DFS cho nhóm; phân công 4 bước phân tích, nghiệm thu Bước 1; thiết kế bản mockup; viết báo cáo Word", "dong_gop": "20%"},
+        {"mssv": "031041250036", "ho_ten": "Nguyễn Thuỳ Thiên Lan", "vai_tro": "Thành viên", "phan_cong": "Bước 2: viết tài liệu mô tả hệ thống (SRS, use case), xác định đầu vào và đầu ra; làm bài PowerPoint; phối hợp tìm hiểu và giảng lại BFS cho nhóm", "dong_gop": "20%"},
+        {"mssv": "031041250023", "ho_ten": "Thái Hoàng Thu Huệ", "vai_tro": "Thành viên", "phan_cong": "Tìm hiểu và giảng lại DFS cho nhóm; Bước 3: chia mini app thành các module; phối hợp viết báo cáo Word", "dong_gop": "20%"},
+        {"mssv": "031041250054", "ho_ten": "Nguyễn Diệu Ngân", "vai_tro": "Thành viên", "phan_cong": "Tìm hiểu và giảng lại BFS cho nhóm; Bước 1: viết thành bài toán xác định rõ, tìm hiểu yêu cầu nộp bài; phối hợp làm video", "dong_gop": "20%"},
+        {"mssv": "031041250046", "ho_ten": "Nguyễn Ngọc Trà Mi", "vai_tro": "Thành viên", "phan_cong": "Bước 4: gom phần lặp lại thành module dùng chung; làm video; phối hợp tìm hiểu và giảng lại DFS cho nhóm", "dong_gop": "20%"},
     ],
+    "viec_chung": "Cả nhóm cùng làm: thảo luận và chọn đề tài; nghiệm thu kết quả 4 bước phân tích; xây dựng ứng dụng cùng AI và đưa web lên mạng; kiểm thử từng chức năng.",
     "lien_ket": [
         {"ten": "GitHub", "url": "https://github.com/huynhkimngan01062007/Do_an_Cau_truc_du_lieu_va_giai_thuat"},
         {"ten": "Colab (cập nhật sau)", "url": "#"}, {"ten": "Video demo (cập nhật sau)", "url": "#"},

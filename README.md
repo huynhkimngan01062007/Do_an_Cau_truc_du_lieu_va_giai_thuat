@@ -8,7 +8,7 @@ BAF713 – Cấu trúc dữ liệu & Giải thuật tài chính · BAF713_2611_1
 
 ```bash
 pip install -r requirements.txt
-python -m unittest -v test_thuat_toan.py   # 26 ca kiểm thử
+python -m unittest -v test_thuat_toan.py   # 28 ca kiểm thử
 streamlit run app.py
 ```
 

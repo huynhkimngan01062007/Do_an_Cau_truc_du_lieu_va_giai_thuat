@@ -57,7 +57,7 @@ DINH_DANG_THOI_GIAN = (
 )
 
 K_MAC_DINH = 3          # số bước mặc định khi tra cứu tài khoản liên quan
-K_TOI_DA = 6            # số bước lớn nhất cho phép
+KHONG_GIOI_HAN = 0      # chọn k = 0 nghĩa là xét mọi bước, không giới hạn
 GIOI_HAN_DONG = 50_000  # tệp có nhiều dòng hơn thì từ chối
 DUOI_CSV = (".csv", ".txt")
 DUOI_EXCEL = (".xlsx", ".xlsm")
@@ -535,12 +535,13 @@ def _kiem_tra_tai_khoan(G, ma):
 # =============================================================================
 
 # ---------- 3.1 BFS thường --------------------------------------------------
-def bfs(G, goc, k=None, dich=None, chieu="ra", ghi_nhat_ky=False):
+def bfs(G, goc, k=None, dich=None, chieu="ra", ghi_nhat_ky=False, khong_di_qua=None):
     """BFS từ tài khoản `goc`, dùng hàng đợi. Độ phức tạp O(V + E).
 
     k           : chỉ đi tiếp từ những tài khoản cách gốc chưa tới k bước (chức năng 2)
     dich        : dừng ngay khi lấy `dich` ra khỏi hàng đợi (chức năng 3)
     chieu       : "ra" đi theo chiều tiền chuyển đi, "vao" đi ngược chiều
+    khong_di_qua: tới được tài khoản này thì dừng ở đó, không đi tiếp từ nó
     ghi_nhat_ky : ghi lại từng lượt lấy ra / đưa vào hàng đợi (để minh họa trong báo cáo)
 
     Trả về dict gồm:
@@ -559,6 +560,8 @@ def bfs(G, goc, k=None, dich=None, chieu="ra", ghi_nhat_ky=False):
             break
         vua_them = []
         con_duoc_di_tiep = (k is None) or (khoang_cach[u] < k)
+        if u == khong_di_qua:
+            con_duoc_di_tiep = False
         if con_duoc_di_tiep:
             for v in G.ke_tiep(u, chieu):
                 if v not in khoang_cach:              # v chưa được thăm
@@ -737,8 +740,24 @@ def _tong_tien(cac_giao_dich):
     return tong
 
 
+def _doc_so_buoc(k):
+    """Đọc số bước k người dùng chọn.
+    Số nguyên >= 1 là giới hạn số bước. 0, None, "" hoặc "tat_ca" nghĩa là KHÔNG giới hạn (trả về None).
+    Giá trị không đọc được thì dùng mặc định 3 bước."""
+    if k is None or k == "" or k == "tat_ca":
+        return None
+    try:
+        k = int(k)
+    except (TypeError, ValueError):
+        return K_MAC_DINH
+    if k <= KHONG_GIOI_HAN:
+        return None
+    return k
+
+
 def tim_lien_he(G, goc, k=K_MAC_DINH, theo_thoi_gian=False):
     """Chức năng 2 – Những tài khoản có quan hệ chuyển tiền từ `goc` trong tối đa k bước (BFS).
+    k = 0 (hoặc None): không giới hạn số bước, BFS đi tới khi hàng đợi rỗng.
     theo_thoi_gian=True: chỉ giữ những đường mà các giao dịch nối tiếp nhau theo thời gian."""
     chan = yeu_cau_do_thi(G)
     if chan:
@@ -749,7 +768,7 @@ def tim_lien_he(G, goc, k=K_MAC_DINH, theo_thoi_gian=False):
     loi = _kiem_tra_tai_khoan(G, goc)
     if loi:
         return loi
-    k = max(1, min(int(k), K_TOI_DA))          # ép k vào khoảng 1..6
+    k = _doc_so_buoc(k)                        # None = không giới hạn
 
     if theo_thoi_gian:
         return _tim_lien_he_theo_thoi_gian(G, goc, k)
@@ -776,8 +795,16 @@ def tim_lien_he(G, goc, k=K_MAC_DINH, theo_thoi_gian=False):
             "tien_chang_cuoi": _tong_tien(chang_cuoi),
         })
         canh_cay.append([cha[tk], tk])          # cạnh của cây BFS: cha -> tk
-    return ket_qua(True, None, "", goc=goc, k=k, theo_thoi_gian=False, lien_he=lien_he,
-                   canh_cay=canh_cay, nhat_ky=r["nhat_ky"])
+    return ket_qua(True, None, "", goc=goc, k=k, xa_nhat=_buoc_xa_nhat(lien_he), theo_thoi_gian=False,
+                   lien_he=lien_he, canh_cay=canh_cay, nhat_ky=r["nhat_ky"])
+
+
+def _buoc_xa_nhat(lien_he):
+    """Số bước của tài khoản xa nhất tìm được (0 nếu không có tài khoản nào)."""
+    xa_nhat = 0
+    for x in lien_he:
+        xa_nhat = max(xa_nhat, x["so_buoc"])
+    return xa_nhat
 
 
 def _tim_lien_he_theo_thoi_gian(G, goc, k):
@@ -813,7 +840,8 @@ def _tim_lien_he_theo_thoi_gian(G, goc, k):
             bi_loai.append(tk)
     bi_loai.sort()
 
-    return ket_qua(True, None, "", goc=goc, k=k, theo_thoi_gian=True, lien_he=lien_he, bi_loai=bi_loai,
+    return ket_qua(True, None, "", goc=goc, k=k, xa_nhat=_buoc_xa_nhat(lien_he), theo_thoi_gian=True,
+                   lien_he=lien_he, bi_loai=bi_loai,
                    canh_cay=canh_cay, nhat_ky=r["nhat_ky"])
 
 
@@ -862,10 +890,11 @@ def tim_duong_di(G, a, b, theo_thoi_gian=False):
     duong = dung_duong(r["cha"], b)
     cac_chang = _cac_chang_tren_duong(G, duong)
 
-    # Bức tranh đầy đủ: mọi tài khoản nằm trên MỘT tuyến nào đó từ A tới B.
+    # Bức tranh đầy đủ: mọi tài khoản nằm trên MỘT tuyến nào đó từ A tới B (tính cả tuyến có đoạn đi vòng).
     # Dùng hai lần BFS: xuôi từ A (A chuyển tới được ai) và ngược từ B (ai chuyển tới được B).
-    tu_a = bfs(G, a)["khoang_cach"]
-    toi_b = bfs(G, b, chieu="vao")["khoang_cach"]
+    # Lần xuôi dừng ở B, lần ngược dừng ở A: tài khoản chỉ tới được SAU KHI đã qua B thì không tính.
+    tu_a = bfs(G, a, khong_di_qua=b)["khoang_cach"]
+    toi_b = bfs(G, b, chieu="vao", khong_di_qua=a)["khoang_cach"]
     moi_tuyen = []
     for tk in tu_a:
         if tk in toi_b:
