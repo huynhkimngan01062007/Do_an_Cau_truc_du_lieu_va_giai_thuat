@@ -6,7 +6,7 @@ textColor = "#1E2430"
 
 [server]
 headless = true
-maxUploadSize = 20
+maxUploadSize = 5
 
 [browser]
 gatherUsageStats = false
