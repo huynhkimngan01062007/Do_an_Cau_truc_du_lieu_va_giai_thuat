@@ -47,14 +47,19 @@ header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"], [d
 </style>""", unsafe_allow_html=True)
 
 
+def doc_tep_giao_dien(ten):
+    """Đọc một tệp trong thư mục giao_dien (đọc lại mỗi lần chạy để luôn lấy bản mới nhất)."""
+    with open(os.path.join(THU_MUC, "giao_dien", ten), encoding="utf-8") as f:
+        return f.read()
+
+
 @st.cache_resource
-def tao_giao_dien():
-    """Đăng ký component giao diện một lần cho mỗi tiến trình."""
-    def doc(ten):
-        with open(os.path.join(THU_MUC, "giao_dien", ten), encoding="utf-8") as f:
-            return f.read()
+def tao_giao_dien(noi_dung_css, noi_dung_js):
+    """Đăng ký component giao diện.
+    Streamlit nhớ kết quả theo NỘI DUNG hai tệp truyền vào: khi đẩy giao_dien.js mới lên GitHub,
+    nội dung đổi nên component được đăng ký lại, không còn hiện giao diện cũ."""
     return st.components.v2.component("de_tai_30_giao_dien", html='<div id="goc"></div>',
-                                      css=doc("giao_dien.css"), js=doc("giao_dien.js"))
+                                      css=noi_dung_css, js=noi_dung_js)
 
 
 @st.cache_data
@@ -326,4 +331,4 @@ def khong_lam_gi():
     return None
 
 
-tao_giao_dien()(key="giao_dien", data=lam_sach(du_lieu_gui), on_yeu_cau_change=khong_lam_gi)
+tao_giao_dien(doc_tep_giao_dien("giao_dien.css"), doc_tep_giao_dien("giao_dien.js"))(key="giao_dien", data=lam_sach(du_lieu_gui), on_yeu_cau_change=khong_lam_gi)
