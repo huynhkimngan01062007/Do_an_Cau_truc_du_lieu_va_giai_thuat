@@ -5,7 +5,7 @@ Nhóm chỉ cần sửa tệp này khi đổi phân công, thêm liên kết ho�
 #     {"ten": "Video thuyết trình", "url": "https://..."},
 LIEN_KET = [
     {"ten": "GitHub", "url": "https://github.com/huynhkimngan01062007/Do_an_Cau_truc_du_lieu_va_giai_thuat"},
-    {"ten": "Google Colab", "url": "https://colab.research.google.com/drive/12I4rNSVqgLRNf04kUUuZ3Stoi1IKTFfI"},
+    {"ten": "Google Colab", "url": "https://colab.research.google.com/drive/1EpClWXLLU23LBCZxZPmzqJUBTQ1-5-cY"},
 ]
 
 THANH_VIEN = [
