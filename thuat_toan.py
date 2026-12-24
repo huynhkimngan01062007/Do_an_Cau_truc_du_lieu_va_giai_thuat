@@ -15,10 +15,10 @@ Các phần của file:
     0. Hằng số và hàm tiện ích
     1. Đọc và kiểm tra dữ liệu (CSV, Excel)
     2. Cấu trúc dữ liệu (đồ thị, hàng đợi, ngăn xếp)
-    3. Giải thuật (BFS, BFS theo thời gian, DFS, thống kê, lọc khoảng thời gian)
+    3. Giải thuật (BFS, BFS theo thời gian, lọc khoảng thời gian, DFS, thống kê)
     4. Bố cục sơ đồ (tọa độ để vẽ)
     5. Phương án cơ sở để so sánh
-    6. Thực nghiệm đo thời gian
+    6. Thực nghiệm đo thời gian (sinh dữ liệu mô phỏng rồi đo)
 """
 from __future__ import annotations
 
@@ -29,7 +29,6 @@ import random
 import re
 import statistics
 import time
-import zipfile
 from collections import deque
 from datetime import date, datetime, timedelta
 
@@ -93,35 +92,6 @@ def chuan_hoa_ma(ma):
 # 1. ĐỌC VÀ KIỂM TRA DỮ LIỆU
 # =============================================================================
 
-def sinh_du_lieu(n, seed=42, so_tai_khoan=None):
-    """Sinh n giao dịch mô phỏng (dùng cho đo hiệu năng). Cùng seed thì cùng dữ liệu.
-    Mặc định số tài khoản = max(10, n // 5)."""
-    ngau_nhien = random.Random(seed)
-    if so_tai_khoan is None:
-        so_tai_khoan = max(10, n // 5)
-
-    cac_tai_khoan = []
-    for i in range(1, so_tai_khoan + 1):
-        cac_tai_khoan.append(f"TK{i:04d}")
-
-    moc_bat_dau = datetime(2026, 11, 1, 8, 0)
-    danh_sach = []
-    for i in range(1, n + 1):
-        gui = ngau_nhien.choice(cac_tai_khoan)
-        nhan = ngau_nhien.choice(cac_tai_khoan)
-        while nhan == gui:                       # không tự chuyển cho chính mình
-            nhan = ngau_nhien.choice(cac_tai_khoan)
-        thoi_diem = moc_bat_dau + timedelta(minutes=7 * i)
-        danh_sach.append({
-            "ma_giao_dich": f"GD{i:06d}",
-            "tai_khoan_gui": gui,
-            "tai_khoan_nhan": nhan,
-            "so_tien": ngau_nhien.randrange(100_000, 50_000_000, 100_000),
-            "thoi_gian": thoi_diem.strftime("%d/%m/%Y %H:%M"),
-        })
-    return danh_sach
-
-
 def _doc_thoi_gian(chuoi):
     """Thử lần lượt từng kiểu viết thời gian. Không khớp kiểu nào thì trả về None."""
     for kieu in DINH_DANG_THOI_GIAN:
@@ -135,11 +105,11 @@ def _doc_thoi_gian(chuoi):
 def _doc_so_tien(chuoi):
     """Đọc số tiền nguyên. Chấp nhận 48500000, 48.500.000 hoặc 48,500,000. Sai thì trả về None."""
     s = str(chuoi).replace(" ", "")
-    chi_co_chu_so = re.fullmatch(r"\d+", s)
-    co_dau_nghin = re.fullmatch(r"\d{1,3}([.,]\d{3})+", s)   # ví dụ 48.500.000
-    if chi_co_chu_so or co_dau_nghin:
-        bo_dau = s.replace(".", "").replace(",", "")
-        return int(bo_dau)
+    chi_co_chu_so = re.fullmatch(r"[0-9]+", s)
+    nghin_dau_cham = re.fullmatch(r"[0-9]{1,3}(\.[0-9]{3})+", s)   # 48.500.000
+    nghin_dau_phay = re.fullmatch(r"[0-9]{1,3}(,[0-9]{3})+", s)    # 48,500,000
+    if chi_co_chu_so or nghin_dau_cham or nghin_dau_phay:
+        return int(s.replace(".", "").replace(",", ""))
     return None
 
 
@@ -162,7 +132,7 @@ def kiem_tra_hop_le(dong_tho, so_dong_that=None):
     """
     hop_le = []
     loi = []
-    ma_da_gap = {}   # mã giao dịch -> số dòng gặp lần đầu
+    ma_da_gap = {}   # mã giao dịch (viết hoa) -> số dòng gặp lần đầu; gd01 và GD01 là cùng một mã
 
     for vi_tri in range(len(dong_tho)):
         dong = dong_tho[vi_tri]
@@ -172,16 +142,17 @@ def kiem_tra_hop_le(dong_tho, so_dong_that=None):
             so_dong = vi_tri + 2
 
         ma = _lay_o(dong, "ma_giao_dich")
-        gui = _lay_o(dong, "tai_khoan_gui").upper()
-        nhan = _lay_o(dong, "tai_khoan_nhan").upper()
+        khoa_ma = chuan_hoa_ma(ma)
+        gui = chuan_hoa_ma(_lay_o(dong, "tai_khoan_gui"))
+        nhan = chuan_hoa_ma(_lay_o(dong, "tai_khoan_nhan"))
         tien_goc = _lay_o(dong, "so_tien")
         thoi_gian_goc = _lay_o(dong, "thoi_gian")
 
         ly_do = []
         if ma == "":
             ly_do.append("Mã giao dịch trống")
-        elif ma in ma_da_gap:
-            ly_do.append(f"Mã giao dịch {ma} trùng với dòng {ma_da_gap[ma]}")
+        elif khoa_ma in ma_da_gap:
+            ly_do.append(f"Mã giao dịch {ma} trùng với dòng {ma_da_gap[khoa_ma]}")
         if gui == "":
             ly_do.append("Thiếu tài khoản gửi")
         if nhan == "":
@@ -195,8 +166,8 @@ def kiem_tra_hop_le(dong_tho, so_dong_that=None):
         if thoi_gian is None:
             ly_do.append(f"Thời gian không hợp lệ ('{thoi_gian_goc}')")
 
-        if ma != "" and ma not in ma_da_gap:
-            ma_da_gap[ma] = so_dong
+        if ma != "" and khoa_ma not in ma_da_gap:
+            ma_da_gap[khoa_ma] = so_dong
 
         if len(ly_do) > 0:
             ma_hien_thi = ma if ma != "" else "(trống)"
@@ -281,7 +252,8 @@ def doc_csv(noi_dung, ten_tep="tep.csv"):
 
 def _chuan_hoa_o(gia_tri):
     """Đưa giá trị một ô Excel về chuỗi giống như khi đọc từ CSV.
-    Ô số 48500000.0 -> "48500000"; ô ngày giờ -> "dd/mm/yyyy hh:mm"; ô trống -> ""."""
+    Ô số 48500000.0 -> "48500000"; ô ngày giờ -> "dd/mm/yyyy hh:mm"; ô trống -> "".
+    Ô số có phần lẻ được ghi chú "(số lẻ)" để không bị hiểu nhầm: 123.456 không phải 123456."""
     if gia_tri is None:
         return ""
     if isinstance(gia_tri, bool):
@@ -292,8 +264,10 @@ def _chuan_hoa_o(gia_tri):
         return gia_tri.strftime("%d/%m/%Y %H:%M")
     if isinstance(gia_tri, date):
         return gia_tri.strftime("%d/%m/%Y 00:00")
-    if isinstance(gia_tri, float) and gia_tri.is_integer():
-        return str(int(gia_tri))
+    if isinstance(gia_tri, float):
+        if gia_tri.is_integer():
+            return str(int(gia_tri))
+        return f"{gia_tri} (số lẻ)"
     return str(gia_tri).strip()
 
 
@@ -415,6 +389,7 @@ class DoThiGiaoDich:
 
     ke_ra[tk]   : list các giao dịch tk GỬI đi   (cạnh đi ra)
     ke_vao[tk]  : list các giao dịch tk NHẬN về  (cạnh đi vào)
+    theo_cap[(gửi, nhận)] : list giao dịch của cặp đó, để lấy giao dịch từng chặng trong O(1)
     giao_dich   : dict mã giao dịch -> giao dịch (bảng băm, tra cứu O(1))
     tai_khoan   : list mã tài khoản, sắp tăng dần
     Giữ MỌI giao dịch giữa cùng một cặp tài khoản (không gộp mất giao dịch nào).
@@ -424,6 +399,7 @@ class DoThiGiaoDich:
         self.giao_dich = {}
         self.ke_ra = {}
         self.ke_vao = {}
+        self.theo_cap = {}
         for gd in sorted(danh_sach_giao_dich, key=_khoa_thoi_gian_roi_ma):
             self.giao_dich[gd["ma"]] = gd
             for tk in (gd["gui"], gd["nhan"]):
@@ -432,6 +408,10 @@ class DoThiGiaoDich:
                     self.ke_vao[tk] = []
             self.ke_ra[gd["gui"]].append(gd)
             self.ke_vao[gd["nhan"]].append(gd)
+            cap = (gd["gui"], gd["nhan"])
+            if cap not in self.theo_cap:
+                self.theo_cap[cap] = []
+            self.theo_cap[cap].append(gd)
         self.tai_khoan = sorted(self.ke_ra)
 
         # Danh sách tài khoản kề (không trùng, sắp tăng dần) tính sẵn một lần để BFS/DFS dùng lại
@@ -458,22 +438,16 @@ class DoThiGiaoDich:
         return self._ke_vao_sap_xep[tk]
 
     def giao_dich_giua(self, gui, nhan):
-        """Mọi giao dịch từ tài khoản gui sang tài khoản nhan (theo thứ tự thời gian)."""
-        ket = []
-        for gd in self.ke_ra.get(gui, []):
-            if gd["nhan"] == nhan:
-                ket.append(gd)
-        return ket
+        """Mọi giao dịch từ tài khoản gui sang tài khoản nhan (theo thứ tự thời gian). Tra dict: O(1)."""
+        return self.theo_cap.get((gui, nhan), [])
 
     def cap_canh(self):
-        """dict (gửi, nhận) -> list giao dịch của cặp đó."""
+        """dict (gửi, nhận) -> list giao dịch của cặp đó, xếp theo mã tài khoản gửi."""
         cap = {}
         for tk in self.tai_khoan:
             for gd in self.ke_ra[tk]:
                 khoa = (gd["gui"], gd["nhan"])
-                if khoa not in cap:
-                    cap[khoa] = []
-                cap[khoa].append(gd)
+                cap[khoa] = self.theo_cap[khoa]
         return cap
 
 
@@ -626,6 +600,7 @@ def bfs_thoi_gian(G, goc, k=None):
         den_sau_lop_truoc = dict(den)
         hang_doi = HangDoi(lop_hien_tai)
         lop_moi = []
+        da_vao_lop_moi = set()                  # để kiểm tra trùng trong O(1)
 
         while len(hang_doi) > 0:
             u = hang_doi.lay()
@@ -644,7 +619,8 @@ def bfs_thoi_gian(G, goc, k=None):
                     trang_thai[(v, so_lop)] = (u, luc_toi_v)
                     if v not in buoc:
                         buoc[v] = so_lop
-                    if v not in lop_moi:
+                    if v not in da_vao_lop_moi:
+                        da_vao_lop_moi.add(v)
                         lop_moi.append(v)
                         vua_them.append(v)
             nhat_ky.append({"lay_ra": u, "muc": so_lop - 1, "them_vao": vua_them})
@@ -927,42 +903,6 @@ def _tim_duong_di_theo_thoi_gian(G, a, b):
                    so_giao_dich=_dem_giao_dich(cac_chang), moi_tuyen=duong, buoc_tu_a=buoc_tu_a)
 
 
-def chon_mac_dinh(G):
-    """Gợi ý tài khoản mặc định cho giao diện sau khi nạp dữ liệu.
-    Gốc / A : tài khoản chuyển tiền tới nhiều tài khoản khác nhất (bằng nhau thì lấy mã nhỏ hơn).
-    B       : trong những tài khoản A tới được, chọn ở bước min(3, xa nhất), nhận nhiều giao dịch nhất."""
-    goc = None
-    for tk in G.tai_khoan:                         # tai_khoan đã sắp theo mã nên gặp trước là mã nhỏ hơn
-        if goc is None or len(G.ke_tiep(tk)) > len(G.ke_tiep(goc)):
-            goc = tk
-
-    khoang_cach = bfs(G, goc)["khoang_cach"]
-    toi_duoc = []
-    for tk in khoang_cach:
-        if tk != goc:
-            toi_duoc.append(tk)
-
-    if len(toi_duoc) == 0:
-        b = goc
-        for tk in G.tai_khoan:
-            if tk != goc:
-                b = tk
-                break
-        return {"goc": goc, "a": goc, "b": b}
-
-    xa_nhat = 0
-    for tk in toi_duoc:
-        xa_nhat = max(xa_nhat, khoang_cach[tk])
-    buoc_chon = min(3, xa_nhat)
-    b = None
-    for tk in sorted(toi_duoc):
-        if khoang_cach[tk] != buoc_chon:
-            continue
-        if b is None or len(G.ke_vao[tk]) > len(G.ke_vao[b]):
-            b = tk
-    return {"goc": goc, "a": goc, "b": b}
-
-
 # ---------- 3.6 Chức năng 4: nhóm tài khoản bằng DFS -----------------------
 def _khoa_nhom(nhom):
     """Nhóm đông hơn đứng trước; bằng nhau thì nhóm có mã nhỏ nhất nhỏ hơn đứng trước."""
@@ -1009,22 +949,26 @@ def nhom_lien_ket(G):
 
     cac_nhom.sort(key=_khoa_nhom)
 
+    # Đếm giao dịch của từng nhóm trong MỘT lượt duyệt: hai đầu của một giao dịch luôn cùng nhóm
+    nhom_cua = {}                  # tài khoản -> vị trí nhóm của nó
+    for i in range(len(cac_nhom)):
+        for tk in cac_nhom[i][0]:
+            nhom_cua[tk] = i
+    so_giao_dich = [0] * len(cac_nhom)
+    for gd in G.giao_dich.values():
+        so_giao_dich[nhom_cua[gd["gui"]]] += 1
+
     nhom = []
     so_thu_tu = 0
     for thu_tu, canh_dfs in cac_nhom:
         so_thu_tu += 1
-        thanh_vien = set(thu_tu)
-        so_giao_dich = 0
-        for gd in G.giao_dich.values():
-            if gd["gui"] in thanh_vien:
-                so_giao_dich += 1
         nhom.append({
             "ma_nhom": f"N{so_thu_tu:02d}",
             "ten": f"Nhóm {so_thu_tu}",
             "tai_khoan": sorted(thu_tu),
             "thu_tu_dfs": thu_tu,
             "canh_dfs": canh_dfs,
-            "so_giao_dich": so_giao_dich,
+            "so_giao_dich": so_giao_dich[so_thu_tu - 1],
         })
     return ket_qua(True, None, "", nhom=nhom)
 
@@ -1108,6 +1052,43 @@ def loc_giao_dich(G, tai_khoan=None, cap=None):
     return ket_qua(True, None, "", giao_dich=ds)
 
 
+# ---------- 3.9 Gợi ý tài khoản ban đầu cho giao diện ----------------------------
+def chon_mac_dinh(G):
+    """Gợi ý tài khoản mặc định cho giao diện sau khi nạp dữ liệu.
+    Gốc / A : tài khoản chuyển tiền tới nhiều tài khoản khác nhất (bằng nhau thì lấy mã nhỏ hơn).
+    B       : trong những tài khoản A tới được, chọn ở bước min(3, xa nhất), nhận nhiều giao dịch nhất."""
+    goc = None
+    for tk in G.tai_khoan:                         # tai_khoan đã sắp theo mã nên gặp trước là mã nhỏ hơn
+        if goc is None or len(G.ke_tiep(tk)) > len(G.ke_tiep(goc)):
+            goc = tk
+
+    khoang_cach = bfs(G, goc)["khoang_cach"]
+    toi_duoc = []
+    for tk in khoang_cach:
+        if tk != goc:
+            toi_duoc.append(tk)
+
+    if len(toi_duoc) == 0:
+        b = goc
+        for tk in G.tai_khoan:
+            if tk != goc:
+                b = tk
+                break
+        return {"goc": goc, "a": goc, "b": b}
+
+    xa_nhat = 0
+    for tk in toi_duoc:
+        xa_nhat = max(xa_nhat, khoang_cach[tk])
+    buoc_chon = min(3, xa_nhat)
+    b = None
+    for tk in sorted(toi_duoc):
+        if khoang_cach[tk] != buoc_chon:
+            continue
+        if b is None or len(G.ke_vao[tk]) > len(G.ke_vao[b]):
+            b = tk
+    return {"goc": goc, "a": goc, "b": b}
+
+
 # =============================================================================
 # 4. BỐ CỤC SƠ ĐỒ (chỉ để vẽ, không thuộc phần giải thuật chính)
 # =============================================================================
@@ -1158,7 +1139,7 @@ def _bo_cuc_mot_nhom(nut, canh, seed, vong_lap=300):
                 luc[v][1] -= dy / d * f
         # Lực hút giữa hai tài khoản có giao dịch, và lực kéo nhẹ về tâm
         for u in nut:
-            for v in ke[u]:
+            for v in sorted(ke[u]):          # thứ tự cố định để lần nào vẽ cũng giống nhau
                 if u < v:                     # mỗi cặp chỉ tính một lần
                     dx = vi_tri[u][0] - vi_tri[v][0]
                     dy = vi_tri[u][1] - vi_tri[v][1]
@@ -1224,7 +1205,13 @@ def bo_cuc(G, khoang_toi_thieu=0.8):
     if chan:
         return chan
     cac_nhom = nhom_lien_ket(G)["nhom"]
-    cap = G.cap_canh()
+    nhom_cua = {}
+    for i in range(len(cac_nhom)):
+        for tk in cac_nhom[i]["tai_khoan"]:
+            nhom_cua[tk] = i
+    canh_cua_nhom = [[] for _ in cac_nhom]     # các cặp (gửi, nhận) của từng nhóm
+    for (a, b) in G.cap_canh():
+        canh_cua_nhom[nhom_cua[a]].append((a, b))
 
     toa_do = {}
     x_cot = 0.0        # vị trí x của cột đang xếp
@@ -1234,7 +1221,6 @@ def bo_cuc(G, khoang_toi_thieu=0.8):
 
     for thu_tu_nhom in range(len(cac_nhom)):
         thanh_vien = cac_nhom[thu_tu_nhom]["tai_khoan"]
-        tap = set(thanh_vien)
 
         if len(thanh_vien) > 120:
             # Nhóm quá lớn: xếp thành lưới cho nhanh
@@ -1243,11 +1229,7 @@ def bo_cuc(G, khoang_toi_thieu=0.8):
             for j in range(len(thanh_vien)):
                 vi_tri[thanh_vien[j]] = [(j % so_cot) * khoang_toi_thieu, (j // so_cot) * khoang_toi_thieu]
         else:
-            canh_trong_nhom = []
-            for (a, b) in cap:
-                if a in tap and b in tap:
-                    canh_trong_nhom.append((a, b))
-            vi_tri = _bo_cuc_mot_nhom(thanh_vien, canh_trong_nhom, seed=7 + thu_tu_nhom)
+            vi_tri = _bo_cuc_mot_nhom(thanh_vien, canh_cua_nhom[thu_tu_nhom], seed=7 + thu_tu_nhom)
             if len(thanh_vien) <= 2:
                 ty_le = 0.55
             else:
@@ -1363,6 +1345,35 @@ def tim_trung_bang_set(ma_ds):
 # =============================================================================
 # 6. THỰC NGHIỆM ĐO THỜI GIAN
 # =============================================================================
+
+def sinh_du_lieu(n, seed=42, so_tai_khoan=None):
+    """Sinh n giao dịch mô phỏng (dùng cho đo hiệu năng). Cùng seed thì cùng dữ liệu.
+    Mặc định số tài khoản = max(10, n // 5)."""
+    ngau_nhien = random.Random(seed)
+    if so_tai_khoan is None:
+        so_tai_khoan = max(10, n // 5)
+
+    cac_tai_khoan = []
+    for i in range(1, so_tai_khoan + 1):
+        cac_tai_khoan.append(f"TK{i:04d}")
+
+    moc_bat_dau = datetime(2026, 11, 1, 8, 0)
+    danh_sach = []
+    for i in range(1, n + 1):
+        gui = ngau_nhien.choice(cac_tai_khoan)
+        nhan = ngau_nhien.choice(cac_tai_khoan)
+        while nhan == gui:                       # không tự chuyển cho chính mình
+            nhan = ngau_nhien.choice(cac_tai_khoan)
+        thoi_diem = moc_bat_dau + timedelta(minutes=7 * i)
+        danh_sach.append({
+            "ma_giao_dich": f"GD{i:06d}",
+            "tai_khoan_gui": gui,
+            "tai_khoan_nhan": nhan,
+            "so_tien": ngau_nhien.randrange(100_000, 50_000_000, 100_000),
+            "thoi_gian": thoi_diem.strftime("%d/%m/%Y %H:%M"),
+        })
+    return danh_sach
+
 
 def do_thoi_gian(ham, *tham_so, lap=5, **tham_so_ten):
     """Chạy hàm `lap` lần, trả về thời gian trung vị (giây) để giảm nhiễu."""

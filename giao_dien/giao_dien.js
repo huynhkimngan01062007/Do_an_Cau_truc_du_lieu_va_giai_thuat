@@ -2,8 +2,580 @@
  * Chỉ dựng giao diện từ kết quả Python gửi sang (thuat_toan.py) và gửi thao tác của người dùng về Python.
  * KHÔNG chứa giải thuật: BFS, DFS, thống kê, đọc và kiểm tra tệp CSV/Excel, bố cục sơ đồ đều chạy ở thuat_toan.py.
  */
-const TPL_MAIN_SRC = "\n<div style=\"min-height: 1080px; display: flex; flex-wrap: wrap; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1E2430; background: #F5F7FA\">\n\n<nav aria-label=\"Chức năng\" style=\"flex: 1 1 280px; max-width: 280px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E8EF; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px\">\n  <div style=\"display: flex; align-items: center; gap: 12px; padding: 0 8px\">\n    <div style=\"width: 40px; height: 40px; border-radius: 12px; background: #2F6FED; display: flex; align-items: center; justify-content: center\">\n      <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM5 17a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM19 17a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM11 7l-5 10M13 7l5 10M7 19h10\"></path></svg>\n    </div>\n    <div style=\"display: flex; flex-direction: column; gap: 2px\">\n      <span style=\"font-size: 16px; font-weight: 700; line-height: 1.25\">Tra cứu chuyển tiền</span>\n      <span style=\"font-size: 12px; color: #5A6475\">Đề tài 30 · BAF713</span>\n    </div>\n  </div>\n\n  <div style=\"display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: {{sess.bg}}\">\n    <span style=\"width: 10px; height: 10px; border-radius: 50%; background: {{sess.dot}}; flex: none\"></span>\n    <span style=\"display: flex; flex-direction: column; gap: 2px; min-width: 0\">\n      <span style=\"font-size: 13px; font-weight: 600\">{{sess.title}}</span>\n      <sc-if value=\"{{sess.hasSub}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"font-size: 12px; color: #5A6475\">{{sess.sub}}</span></sc-if>\n    </span>\n  </div>\n\n  <sc-if value=\"{{kg.has}}\" hint-placeholder-val=\"{{ true }}\">\n    <div style=\"display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid {{kg.bd}}; background: {{kg.bg}}\">\n      <span style=\"font-size: 13px; font-weight: 600\">Khoảng thời gian xét</span>\n      <div style=\"display: flex; gap: 6px\">\n        <label style=\"flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #5A6475\">Từ ngày<input type=\"date\" value=\"{{kg.tu}}\" min=\"{{kg.min}}\" max=\"{{kg.max}}\" onChange=\"{{kg.setTu}}\" aria-label=\"Từ ngày\" style=\"min-height: 36px; padding: 0 6px; border-radius: 8px; border: 1.5px solid #CBD3DE; font-size: 12.5px; font-family: inherit; color: #1E2430; background: #FFFFFF; min-width: 0\"/></label>\n        <label style=\"flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #5A6475\">Đến ngày<input type=\"date\" value=\"{{kg.den}}\" min=\"{{kg.min}}\" max=\"{{kg.max}}\" onChange=\"{{kg.setDen}}\" aria-label=\"Đến ngày\" style=\"min-height: 36px; padding: 0 6px; border-radius: 8px; border: 1.5px solid #CBD3DE; font-size: 12.5px; font-family: inherit; color: #1E2430; background: #FFFFFF; min-width: 0\"/></label>\n      </div>\n      <span style=\"font-size: 12px; line-height: 1.45; color: {{kg.fg}}\">{{kg.note}}</span>\n      <sc-if value=\"{{kg.loc}}\" hint-placeholder-val=\"{{ false }}\"><button onClick=\"{{kg.reset}}\" style=\"align-self: flex-start; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1.5px solid #9DB8F2; background: #FFFFFF; color: #1D4FC4; font-size: 12.5px; font-weight: 600\">Xem toàn bộ tệp</button></sc-if>\n    </div>\n  </sc-if>\n\n  <div style=\"display: flex; flex-direction: column; gap: 2px\">\n    <sc-for list=\"{{nav}}\" as=\"it\" hint-placeholder-count=\"8\">\n      <sc-if value=\"{{it.isLine}}\" hint-placeholder-val=\"{{ false }}\">\n        <div style=\"height: 1px; background: #E3E8EF; margin: 10px 12px\"></div>\n      </sc-if>\n      <sc-if value=\"{{it.isItem}}\" hint-placeholder-val=\"{{ true }}\">\n        <button onClick=\"{{it.go}}\" aria-current=\"{{it.current}}\" style=\"display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 0; text-align: left; background: {{it.bg}}; color: {{it.fg}}\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{it.icon}}\"></path></svg>\n          <span style=\"flex: 1; font-size: 14px; font-weight: {{it.weight}}\">{{it.label}}</span>\n          <sc-if value=\"{{it.hasAlgo}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: #FDEEE3; color: #9A3412\">{{it.algo}}</span></sc-if>\n        </button>\n      </sc-if>\n    </sc-for>\n  </div>\n\n</nav>\n\n<main style=\"flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px; display: flex; flex-direction: column; gap: 20px\">\n  <header style=\"display: flex; flex-direction: column; gap: 8px; max-width: 900px\">\n    <div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 12px\">\n      <h1 style=\"margin: 0; font-size: 30px; line-height: 1.25; font-weight: 700\">{{cur.label}}</h1>\n      <sc-if value=\"{{dangXuLy}}\" hint-placeholder-val=\"{{ false }}\"><span role=\"status\" style=\"display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #EEF4FF; color: #1D4FC4; font-size: 13px; font-weight: 600\"><span class=\"xoay\"></span>Đang xử lý…</span></sc-if>\n    </div>\n  </header>\n\n  \n  <sc-if value=\"{{showEx04}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 48px 32px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center\">\n      <div style=\"width: 64px; height: 64px; border-radius: 20px; background: #EEF4FF; display: flex; align-items: center; justify-content: center\">\n        <svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2F6FED\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3\"></path></svg>\n      </div>\n      <h2 style=\"margin: 0; font-size: 18px\">Chưa có dữ liệu để tra cứu</h2>\n      <button onClick=\"{{goNap}}\" style=\"min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: #2F6FED; color: #FFFFFF; font-size: 15px; font-weight: 600\">Nạp dữ liệu ngay</button>\n    </section>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.nap}}\" hint-placeholder-val=\"{{ true }}\">\n    <div style=\"display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch\">\n      <section class=\"card\" style=\"flex: 1 1 420px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px\">\n        <input id=\"tep-csv\" type=\"file\" accept=\".csv,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\" onChange=\"{{chonTep}}\" style=\"position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none\"/>\n        <label for=\"tep-csv\" onDragOver=\"{{keoQua}}\" onDragLeave=\"{{keoRa}}\" onDrop=\"{{thaTep}}\" style=\"border: 2px dashed {{keo.bd}}; border-radius: 14px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: {{keo.bg}}; text-align: center; cursor: pointer\">\n          <svg width=\"34\" height=\"34\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2F6FED\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3\"></path></svg>\n          <span style=\"font-size: 15px; font-weight: 600\">Kéo thả tệp vào đây hoặc bấm để chọn</span>\n          <span style=\"display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 4px\">\n            <span style=\"display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #E7F6EC; color: #1F7A45; font-size: 12px; font-weight: 600\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h16v16H4zM4 10h16M4 15h16M10 4v16\"></path></svg>Excel .xlsx</span>\n            <span style=\"display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #FFF1E6; color: #B4500B; font-size: 12px; font-weight: 600\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5\"></path></svg>CSV .csv</span>\n            <span style=\"font-size: 12px; color: #5A6475\">tối đa 5 MB</span>\n          </span>\n        </label>\n        <sc-if value=\"{{loiTep.has}}\" hint-placeholder-val=\"{{ false }}\">\n          <div role=\"alert\" style=\"display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #FDECEA; border: 1px solid #F5C2BC; color: #8C1D13; font-size: 13px; line-height: 1.5\">\n            <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#B42318\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex: none; margin-top: 1px\"><path d=\"M12 8v5M12 16.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"></path></svg>\n            <span>{{loiTep.msg}}</span>\n          </div>\n        </sc-if>\n        <h2 style=\"margin: 0; font-size: 18px\">Tệp mẫu</h2>\n        <div style=\"display: flex; flex-direction: column; gap: 10px\">\n          <sc-for list=\"{{files}}\" as=\"f\" hint-placeholder-count=\"3\">\n            <div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: {{f.bg}}; border: 1.5px solid {{f.bd}}\">\n              <span style=\"flex: 1 1 140px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0\">\n                <span style=\"font-size: 14px; font-weight: 600; overflow-wrap: anywhere\">{{f.name}}</span>\n                <span style=\"font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{f.tagBg}}; color: {{f.tagFg}}\">{{f.tag}}</span>\n              </span>\n            <a href=\"{{f.urlX}}\" download=\"{{f.nameX}}\" target=\"_blank\" rel=\"noopener\" aria-label=\"Tải {{f.nameX}}\" style=\"min-height: 40px; padding: 0 10px; flex: none; border-radius: 10px; border: 1.5px solid #BFE3CC; background: #FFFFFF; color: #1F7A45; display: flex; align-items: center; gap: 5px; text-decoration: none; font-size: 12px; font-weight: 600\">\n              <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path></svg>Excel\n            </a>\n            <a href=\"{{f.urlC}}\" download=\"{{f.nameC}}\" target=\"_blank\" rel=\"noopener\" aria-label=\"Tải {{f.nameC}}\" style=\"min-height: 40px; padding: 0 10px; flex: none; border-radius: 10px; border: 1.5px solid #F3D2B8; background: #FFFFFF; color: #B4500B; display: flex; align-items: center; gap: 5px; text-decoration: none; font-size: 12px; font-weight: 600\">\n              <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path></svg>CSV\n            </a>\n              <button onClick=\"{{f.pick}}\" style=\"min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #2F6FED; background: {{f.btnBg}}; color: {{f.btnFg}}; font-size: 13px; font-weight: 600; flex: none\">{{f.btn}}</button>\n            </div>\n          </sc-for>\n        </div>\n      </section>\n      <section class=\"card\" style=\"flex: 1 1 460px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 14px\">\n        <h2 style=\"margin: 0; font-size: 18px\">Tệp cần có 5 cột, tên cột viết đúng như mẫu</h2>\n        <sc-if value=\"{{khung.has}}\" hint-placeholder-val=\"{{ true }}\">\n          <div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #F3F7FF; border: 1px solid #CFDDFB\">\n            <div style=\"width: 38px; height: 38px; border-radius: 10px; background: #FFFFFF; border: 1px solid #CFDDFB; display: flex; align-items: center; justify-content: center; flex: none\">\n              <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2F6FED\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h16v16H4zM4 9h16M9 9v11M14 9v11\"></path></svg>\n            </div>\n            <span style=\"flex: 1 1 140px; min-width: 0; font-size: 14px; font-weight: 700; color: #1E2430\">Tải khung trống</span>\n            <span style=\"display: flex; gap: 8px; flex: none\">\n              <a href=\"{{khung.x}}\" download=\"khung_nhap_lieu.xlsx\" target=\"_blank\" rel=\"noopener\" aria-label=\"Tải khung Excel khung_nhap_lieu.xlsx\" style=\"min-height: 38px; padding: 0 12px; border-radius: 10px; border: 0; background: #1F7A45; color: #FFFFFF; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600\">\n                <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path></svg>Excel\n              </a>\n              <a href=\"{{khung.c}}\" download=\"khung_nhap_lieu.csv\" target=\"_blank\" rel=\"noopener\" aria-label=\"Tải khung CSV khung_nhap_lieu.csv\" style=\"min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #F3D2B8; background: #FFFFFF; color: #B4500B; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600\">\n                <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path></svg>CSV\n              </a>\n            </span>\n          </div>\n        </sc-if>\n        <div role=\"tablist\" aria-label=\"Loại tệp\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start\">\n          <sc-for list=\"{{csvTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 38px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for>\n        </div>\n        <sc-if value=\"{{csvTable}}\" hint-placeholder-val=\"{{ true }}\">\n          <div style=\"border: 1px solid #DCE2EA; border-radius: 12px; overflow: hidden\">\n            <div style=\"overflow-x: auto\"><table style=\"border-collapse: collapse; font-size: 12px; min-width: 100%\"><thead><tr><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\"></th><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\">A</th><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\">B</th><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\">C</th><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\">D</th><th style=\"padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA\">E</th></tr></thead><tbody><tr><td style=\"padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px\">1</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF\">ma_giao_dich</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF\">tai_khoan_gui</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF\">tai_khoan_nhan</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF\">so_tien</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF\">thoi_gian</td></tr><tr><td style=\"padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px\">2</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">GD000101</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0045</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0187</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">48.500.000</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">01/11/2026 14:54</td></tr><tr><td style=\"padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px\">3</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">GD000102</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0045</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0203</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">15.000.000</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">01/11/2026 19:39</td></tr><tr><td style=\"padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px\">4</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">GD000103</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0045</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left\">TK0264</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">22.000.000</td><td style=\"padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right\">01/11/2026 22:42</td></tr><tr><td style=\"padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px\">…</td><td colspan=\"5\" style=\"padding: 6px 10px; border: 1px solid #E3E8EF; color: #5A6475; text-align: center\">…</td></tr></tbody></table></div>\n            <div style=\"display: flex; align-items: center; gap: 2px; padding: 0 8px; background: #F0F3F7; border-top: 1px solid #DCE2EA; font-size: 12px\">\n              <span style=\"padding: 6px 12px; background: #FFFFFF; color: #1F7A45; font-weight: 600; border-bottom: 2px solid #1F7A45\">GiaoDich</span>\n            </div>\n          </div>\n          <div style=\"display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4A5465; line-height: 1.5\">\n            <span>• Ứng dụng đọc trang tính đầu tiên có đủ 5 cột</span>\n            <span>• Tệp <b>.xls</b> hoặc có mật khẩu: lưu lại thành <b>.xlsx</b> rồi nạp</span>\n          </div>\n        </sc-if>\n        <sc-if value=\"{{csvText}}\" hint-placeholder-val=\"{{ false }}\">\n          <div style=\"border-radius: 12px; background: #17202E; padding: 14px 0; overflow-x: auto\">\n            <sc-for list=\"{{csvLines}}\" as=\"ln\" hint-placeholder-count=\"5\">\n              <div style=\"display: flex; gap: 14px; padding: 2px 16px; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 12px; line-height: 1.75; white-space: pre\">\n                <span style=\"width: 16px; text-align: right; color: #7D8BA0; flex: none\">{{ln.n}}</span>\n                <span><sc-for list=\"{{ln.parts}}\" as=\"pt\" hint-placeholder-count=\"5\"><span style=\"color: {{pt.c}}; font-weight: {{pt.w}}\">{{pt.t}}</span></sc-for></span>\n              </div>\n            </sc-for>\n          </div>\n          <div style=\"display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4A5465; line-height: 1.5\">\n            <span>• Các giá trị cách nhau bằng <b style=\"color: #C2410C\">dấu phẩy</b> hoặc <b style=\"color: #C2410C\">dấu chấm phẩy</b></span>\n          </div>\n        </sc-if>\n        <div style=\"display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5465; line-height: 1.5\">\n          <span style=\"font-weight: 600; color: #1E2430\">Dòng bị bỏ qua khi:</span>\n          <span>• Mã giao dịch trống hoặc trùng với dòng khác</span>\n          <span>• Thiếu tài khoản gửi/nhận, hoặc tài khoản gửi trùng tài khoản nhận</span>\n          <span>• Số tiền không phải số nguyên lớn hơn 0</span>\n          <span>• Thời gian không đúng dạng ngày giờ (vd 14/11/2026 21:05)</span>\n        </div>\n      </section>\n    </div>\n\n    <sc-if value=\"{{nap.has}}\" hint-placeholder-val=\"{{ false }}\">\n      <section class=\"card\" role=\"status\" style=\"padding: 24px; display: flex; flex-direction: column; gap: 18px; border-color: {{nap.bd}}\">\n        <div style=\"display: flex; gap: 16px; align-items: flex-start\">\n          <div style=\"width: 48px; height: 48px; border-radius: 14px; background: {{nap.iconBg}}; display: flex; align-items: center; justify-content: center; flex: none\">\n            <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"{{nap.iconFg}}\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{nap.icon}}\"></path></svg>\n          </div>\n          <div style=\"display: flex; flex-direction: column; gap: 4px\">\n            <h2 style=\"margin: 0; font-size: 18px\">{{nap.title}}</h2>\n            <sc-if value=\"{{nap.msg}}\" hint-placeholder-val=\"{{ false }}\"><p style=\"margin: 0; font-size: 15px; color: #4A5465; line-height: 1.6\">{{nap.msg}}</p></sc-if>\n            <sc-if value=\"{{nap.hasSrc}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{nap.srcBg}}; color: {{nap.srcFg}}\">{{nap.src}}</span></sc-if>\n          </div>\n        </div>\n        <sc-if value=\"{{nap.showStats}}\" hint-placeholder-val=\"{{ true }}\">\n          <div style=\"display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px\">\n            <sc-for list=\"{{nap.stats}}\" as=\"s\" hint-placeholder-count=\"4\">\n              <div style=\"padding: 16px; border-radius: 12px; background: #F5F7FA; display: flex; flex-direction: column; gap: 4px\">\n                <span style=\"font-size: 28px; font-weight: 700; color: {{s.color}}\">{{s.v}}</span>\n                <span style=\"font-size: 13px; color: #4A5465\">{{s.k}}</span>\n              </div>\n            </sc-for>\n          </div>\n        </sc-if>\n        <sc-if value=\"{{nap.hasErr}}\" hint-placeholder-val=\"{{ false }}\">\n          <details open=\"{{ true }}\">\n            <summary>Xem {{nap.errCount}} dòng bị bỏ qua và lý do</summary>\n            <div style=\"overflow-x: auto; margin-top: 10px; border: 1px solid #E3E8EF; border-radius: 12px\"><table class=\"tbl\">\n              <thead><tr><th>Dòng</th><th>Mã giao dịch</th><th>Lý do bỏ qua</th></tr></thead>\n              <tbody><sc-for list=\"{{nap.errors}}\" as=\"e\" hint-placeholder-count=\"4\"><tr><td>{{e.dong}}</td><td style=\"font-weight: 600\">{{e.ma}}</td><td style=\"white-space: normal; min-width: 260px\">{{e.lyDo}}</td></tr></sc-for></tbody>\n            </table></div>\n          </details>\n        </sc-if>\n      </section>\n    </sc-if>\n\n    <sc-if value=\"{{ready}}\" hint-placeholder-val=\"{{ false }}\">\n      <section style=\"display: flex; flex-direction: column; gap: 12px\">\n        <div style=\"display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px\">\n          <sc-for list=\"{{tasks}}\" as=\"t\" hint-placeholder-count=\"5\">\n            <button onClick=\"{{t.go}}\" class=\"card\" style=\"padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: left\">\n              <span style=\"width: 40px; height: 40px; border-radius: 12px; background: #EEF4FF; color: #2F6FED; display: flex; align-items: center; justify-content: center\">\n                <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{t.icon}}\"></path></svg>\n              </span>\n              <span style=\"font-size: 15px; font-weight: 700; color: #1E2430\">{{t.label}}</span>\n              <span style=\"font-size: 13px; color: #4A5465; line-height: 1.5\">{{t.short}}</span>\n            </button>\n          </sc-for>\n        </div>\n      </section>\n    </sc-if>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.lienhe}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 24px\">\n      <div style=\"flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; min-width: 0\">\n        <label for=\"inp-src\" style=\"font-size: 14px; font-weight: 600\">Tài khoản cần tra cứu</label>\n        <div style=\"display: flex; gap: 8px\">\n          <input id=\"inp-src\" class=\"inp\" value=\"{{src}}\" onChange=\"{{setSrc}}\" placeholder=\"Gõ mã, ví dụ TK0045\" autocomplete=\"off\"/>\n          <sc-if value=\"{{fSrc.typed}}\" hint-placeholder-val=\"{{ true }}\"><button onClick=\"{{clrSrc}}\" aria-label=\"Xóa ô tài khoản\" class=\"chip\" style=\"min-height: 48px; border-radius: 12px\">Đổi</button></sc-if>\n        </div>\n        <sc-if value=\"{{fSrc.status}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"font-size: 13px; font-weight: 600; color: {{fSrc.stColor}}\">{{fSrc.status}}</span></sc-if>\n        <sc-if value=\"{{fSrc.hasSug}}\" hint-placeholder-val=\"{{ true }}\">\n          <div style=\"display: flex; flex-direction: column; gap: 6px; min-width: 0\"><span style=\"font-size: 12.5px; color: #5A6475\">{{fSrc.sugLabel}}</span><div style=\"display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin\"><sc-for list=\"{{fSrc.sug}}\" as=\"o\" hint-placeholder-count=\"8\"><button onClick=\"{{o.pick}}\" aria-label=\"{{o.aria}}\" style=\"flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap\"><span style=\"font-size: 14px; font-weight: 600; color: #1E2430\">{{o.id}}</span><span style=\"font-size: 11.5px; color: #7A8596\">{{o.n}}</span></button></sc-for></div></div>\n        </sc-if>\n      </div>\n      <div style=\"flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px\">\n        <span id=\"lbl-k\" style=\"font-size: 14px; font-weight: 600\">Số bước tối đa</span>\n        <div role=\"group\" aria-labelledby=\"lbl-k\" style=\"display: flex; gap: 6px; flex-wrap: wrap\">\n          <sc-for list=\"{{kOpts}}\" as=\"o\" hint-placeholder-count=\"7\"><button onClick=\"{{o.pick}}\" aria-pressed=\"{{o.on}}\" aria-label=\"{{o.aria}}\" style=\"min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; border: 1.5px solid {{o.bd}}\">{{o.label}}</button></sc-for>\n        </div>\n      </div>\n      <div style=\"flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid #EEF1F5\">\n        <div role=\"tablist\" aria-label=\"Thời gian giao dịch\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7\"><sc-for list=\"{{tgTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for></div>\n        <span style=\"font-size: 13px; color: #5A6475; flex: 1 1 260px\">{{tgGhiChu}}</span>\n      </div>\n    </section>\n\n    <sc-if value=\"{{lh.ok}}\" hint-placeholder-val=\"{{ true }}\">\n      <div class=\"card\" style=\"padding: 16px 22px; display: flex; flex-direction: column; gap: 10px\">\n        <div style=\"display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between\">\n          <p style=\"margin: 0; font-size: 17px; line-height: 1.5\">{{lh.sentence}}</p>\n          <sc-if value=\"{{lh.hist.has}}\" hint-placeholder-val=\"{{ true }}\">\n            <button onClick=\"{{lh.hist.goBack}}\" style=\"min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #2F6FED; background: #FFFFFF; color: #2F6FED; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px\">\n              <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"></path></svg>{{lh.hist.back}}\n            </button>\n          </sc-if>\n        </div>\n        <sc-if value=\"{{lh.hist.has}}\" hint-placeholder-val=\"{{ true }}\">\n          <div style=\"display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #5A6475\">\n            <span>Đã xem:</span>\n            <sc-for list=\"{{lh.hist.trail}}\" as=\"h\" hint-placeholder-count=\"2\"><button onClick=\"{{h.pick}}\" aria-label=\"Quay lại {{h.id}}\" style=\"min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; color: #1E2430; font-size: 13px; font-weight: 600\">{{h.id}}</button><span aria-hidden=\"true\">›</span></sc-for>\n            <span style=\"padding: 4px 10px; border-radius: 999px; background: #1D4FC4; color: #FFFFFF; font-size: 13px; font-weight: 700\">{{lh.hist.cur}}</span>\n          </div>\n        </sc-if>\n      </div>\n      <div style=\"display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start\">\n        <section style=\"flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px\">\n          <div role=\"tablist\" aria-label=\"Cách xem sơ đồ\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start\"><sc-for list=\"{{cheDoTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for></div>\n          <div class=\"card\" style=\"padding: 8px; overflow: hidden; display: flex; justify-content: center\"><dc-import name=\"GraphView\" nodes=\"{{lh.g.nodes}}\" edges=\"{{lh.g.edges}}\" w=\"{{gw.lienHe}}\" h=\"{{ 540 }}\" on-node=\"{{lh.onNode}}\" hint-size=\"760px,540px\"></dc-import></div>\n          <div style=\"display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465\">\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4\"></span>Tài khoản đang tra cứu</span>\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #C2410C\"></span>Tài khoản có quan hệ</span>\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 3px; background: #C2410C\"></span>Đường BFS đi, ít chặng nhất</span>\n            <sc-if value=\"{{full}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 2px; background: #9AA6B8\"></span>{{lh.chuXam}}</span></sc-if>\n          </div>\n          <sc-if value=\"{{lh.ghiChu}}\" hint-placeholder-val=\"{{ true }}\"><p style=\"margin: 0; font-size: 13.5px; line-height: 1.55; color: #1E2430; background: #F5F7FA; border: 1px solid #E3E8EF; border-radius: 10px; padding: 10px 12px\">{{lh.ghiChu}}</p></sc-if>\n        </section>\n        <section class=\"card\" style=\"flex: {{gw.flexDanhSach}}; box-sizing: border-box; min-width: 0; max-height: {{gw.caoDanhSach}}px; overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px\">\n          <sc-if value=\"{{lh.empty}}\" hint-placeholder-val=\"{{ false }}\"><p style=\"margin: 6px 0 0; font-size: 14px; color: #4A5465\">Không có tài khoản nào nhận tiền từ {{lh.src}} trong phạm vi này.</p></sc-if>\n          <sc-for list=\"{{lh.steps}}\" as=\"sg\" hint-placeholder-count=\"2\">\n            <div style=\"padding: 10px 0 6px; font-size: 12.5px; font-weight: 700; color: #5A6475\">{{sg.title}}</div>\n            <div style=\"display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px\">\n              <sc-for list=\"{{sg.rows}}\" as=\"r\" hint-placeholder-count=\"3\">\n                <button onClick=\"{{r.pick}}\" aria-label=\"Tra cứu tiếp từ {{r.tk}}\" style=\"display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 12px; border-radius: 10px; border: 1px solid #E3E8EF; background: #FFFFFF; text-align: left; min-height: 0\">\n                  <span style=\"font-size: 14px; font-weight: 700; color: #1E2430\">{{r.tk}}</span>\n                  <span style=\"font-size: 12px; color: #5A6475; line-height: 1.45\">{{r.path}}</span>\n                  <span style=\"font-size: 12px; font-weight: 600; color: #9A3412\">{{r.tien}}</span>\n                </button>\n              </sc-for>\n            </div>\n          </sc-for>\n        </section>\n      </div>\n      <details class=\"card\" style=\"padding: 14px 22px\">\n        <summary>Cách BFS duyệt từng lượt</summary>\n        <div style=\"overflow-x: auto; margin-top: 10px\"><table class=\"tbl\">\n          <thead><tr><th>Lượt</th><th>Lấy ra khỏi hàng đợi</th><th>Ở bước</th><th>Đưa thêm vào hàng đợi</th></tr></thead>\n          <tbody><sc-for list=\"{{lh.log}}\" as=\"l\" hint-placeholder-count=\"4\"><tr><td>{{l.i}}</td><td style=\"font-weight: 600\">{{l.u}}</td><td>{{l.d}}</td><td>{{l.add}}</td></tr></sc-for></tbody>\n        </table></div>\n      </details>\n    </sc-if>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.duongdi}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start\">\n      <div style=\"flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0\">\n        <label for=\"inp-a\" style=\"font-size: 14px; font-weight: 600\">Từ tài khoản</label>\n        <input id=\"inp-a\" class=\"inp\" value=\"{{a}}\" onChange=\"{{setA}}\" placeholder=\"Gõ mã, ví dụ TK0045\" autocomplete=\"off\"/>\n        <sc-if value=\"{{fA.status}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"font-size: 13px; font-weight: 600; color: {{fA.stColor}}\">{{fA.status}}</span></sc-if>\n        <sc-if value=\"{{fA.hasSug}}\" hint-placeholder-val=\"{{ false }}\"><div style=\"display: flex; flex-direction: column; gap: 6px; min-width: 0\"><span style=\"font-size: 12.5px; color: #5A6475\">{{fA.sugLabel}}</span><div style=\"display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin\"><sc-for list=\"{{fA.sug}}\" as=\"o\" hint-placeholder-count=\"6\"><button onClick=\"{{o.pick}}\" aria-label=\"{{o.aria}}\" style=\"flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap\"><span style=\"font-size: 14px; font-weight: 600; color: #1E2430\">{{o.id}}</span><span style=\"font-size: 11.5px; color: #7A8596\">{{o.n}}</span></button></sc-for></div></div></sc-if>\n      </div>\n      <button onClick=\"{{swap}}\" aria-label=\"Đổi chỗ hai tài khoản\" title=\"Đổi chỗ\" style=\"margin-top: 30px; width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid #CBD3DE; background: #FFFFFF; color: #1D4FC4; display: flex; align-items: center; justify-content: center; flex: none\">\n        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4\"></path></svg>\n      </button>\n      <div style=\"flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0\">\n        <label for=\"inp-b\" style=\"font-size: 14px; font-weight: 600\">Đến tài khoản</label>\n        <input id=\"inp-b\" class=\"inp\" value=\"{{b}}\" onChange=\"{{setB}}\" placeholder=\"Gõ mã, ví dụ TK0912\" autocomplete=\"off\"/>\n        <sc-if value=\"{{fB.status}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"font-size: 13px; font-weight: 600; color: {{fB.stColor}}\">{{fB.status}}</span></sc-if>\n        <sc-if value=\"{{fB.hasSug}}\" hint-placeholder-val=\"{{ false }}\"><div style=\"display: flex; flex-direction: column; gap: 6px; min-width: 0\"><span style=\"font-size: 12.5px; color: #5A6475\">{{fB.sugLabel}}</span><div style=\"display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin\"><sc-for list=\"{{fB.sug}}\" as=\"o\" hint-placeholder-count=\"6\"><button onClick=\"{{o.pick}}\" aria-label=\"{{o.aria}}\" style=\"flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap\"><span style=\"font-size: 14px; font-weight: 600; color: #1E2430\">{{o.id}}</span><span style=\"font-size: 11.5px; color: #7A8596\">{{o.n}}</span></button></sc-for></div></div></sc-if>\n      </div>\n      <div style=\"flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid #EEF1F5\">\n        <div role=\"tablist\" aria-label=\"Thời gian giao dịch\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7\"><sc-for list=\"{{tgTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for></div>\n        <span style=\"font-size: 13px; color: #5A6475; flex: 1 1 260px\">{{tgGhiChu}}</span>\n      </div>\n    </section>\n\n    <sc-if value=\"{{dd.err}}\" hint-placeholder-val=\"{{ false }}\">\n      <div role=\"alert\" class=\"card\" style=\"padding: 16px 18px; border-color: {{dd.bd}}; background: {{dd.bg}}; font-size: 15px; color: {{dd.fg}}; line-height: 1.55\">{{dd.msg}}</div>\n    </sc-if>\n\n    <sc-if value=\"{{dd.ok}}\" hint-placeholder-val=\"{{ true }}\">\n      <div class=\"card\" style=\"padding: 18px 22px\"><p style=\"margin: 0; font-size: 17px; line-height: 1.5\">{{dd.sentence}}</p></div>\n    </sc-if>\n    <div style=\"display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start\">\n      <sc-if value=\"{{dd.ok}}\" hint-placeholder-val=\"{{ true }}\">\n        <section class=\"card\" style=\"flex: {{gw.flexChang}}; box-sizing: border-box; min-width: 0; padding: 22px; display: flex; flex-direction: column\">\n          <sc-for list=\"{{dd.timeline}}\" as=\"t\" hint-placeholder-count=\"5\">\n            <sc-if value=\"{{t.isNode}}\" hint-placeholder-val=\"{{ true }}\">\n              <div style=\"display: flex; align-items: center; gap: 14px\">\n                <span style=\"width: 40px; height: 40px; border-radius: 50%; background: {{t.bg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none\">{{t.n}}</span>\n                <span style=\"font-size: 16px; font-weight: 700\">{{t.tk}}</span>\n                <span style=\"font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F5F7FA; color: #4A5465\">{{t.role}}</span>\n              </div>\n            </sc-if>\n            <sc-if value=\"{{t.isHop}}\" hint-placeholder-val=\"{{ true }}\">\n              <div style=\"display: flex; gap: 14px\">\n                <span style=\"width: 40px; display: flex; justify-content: center; flex: none\"><span style=\"width: 3px; background: #F2B48C; border-radius: 2px\"></span></span>\n                <div style=\"flex: 1; margin: 8px 0; padding: 12px 14px; border-radius: 12px; background: #FFF8F3; border: 1px solid #F7D6BF; display: flex; flex-direction: column; gap: 8px\">\n                  <span style=\"font-size: 13px; font-weight: 600; color: #9A3412\">Chặng {{t.chang}} · {{t.count}} giao dịch</span>\n                  <sc-for list=\"{{t.txs}}\" as=\"x\" hint-placeholder-count=\"1\">\n                    <div style=\"display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; align-items: baseline\">\n                      <span style=\"font-weight: 700\">{{x.tien}}</span>\n                      <span style=\"color: #4A5465\">{{x.tg}}</span>\n                      <span style=\"color: #5A6475; font-size: 13px\">Mã {{x.ma}}</span>\n                    </div>\n                  </sc-for>\n                </div>\n              </div>\n            </sc-if>\n          </sc-for>\n        </section>\n      </sc-if>\n      <sc-if value=\"{{dd.showGraph}}\" hint-placeholder-val=\"{{ true }}\">\n        <section style=\"flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px\">\n          <div role=\"tablist\" aria-label=\"Cách xem sơ đồ\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start\"><sc-for list=\"{{cheDoTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for></div>\n          <div class=\"card\" style=\"padding: 6px; overflow: hidden\"><dc-import name=\"GraphView\" nodes=\"{{dd.g.nodes}}\" edges=\"{{dd.g.edges}}\" w=\"{{gw.duongDi}}\" h=\"{{ 420 }}\" on-node=\"{{dd.onNode}}\" hint-size=\"586px,420px\"></dc-import></div>\n          <div style=\"display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465\">\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4\"></span>Điểm đầu và điểm cuối</span>\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #C2410C\"></span>Tài khoản trung gian</span>\n            <sc-if value=\"{{full}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #E3ECFD; border: 1.5px solid #8FB0F0\"></span>Tài khoản trên tuyến khác</span></sc-if>\n            <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 3px; background: #C2410C\"></span>Đường BFS tìm được, ít chặng nhất</span>\n            <sc-if value=\"{{full}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 2px; background: #9AA6B8\"></span>Giao dịch khác, không nằm trên đường này</span></sc-if>\n          </div>\n          <sc-if value=\"{{dd.ghiChu}}\" hint-placeholder-val=\"{{ true }}\"><p style=\"margin: 0; font-size: 13.5px; line-height: 1.55; color: #1E2430; background: #F5F7FA; border: 1px solid #E3E8EF; border-radius: 10px; padding: 10px 12px\">{{dd.ghiChu}}</p></sc-if>\n        </section>\n      </sc-if>\n    </div>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.nhom}}\" hint-placeholder-val=\"{{ false }}\">\n    <div style=\"display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px\">\n      <sc-for list=\"{{nh.groups}}\" as=\"gr\" hint-placeholder-count=\"4\">\n        <button onClick=\"{{gr.pick}}\" aria-pressed=\"{{gr.on}}\" style=\"padding: 18px; border-radius: 16px; text-align: left; background: {{gr.bg}}; border: 2px solid {{gr.bd}}; display: flex; flex-direction: column; gap: 8px\">\n          <span style=\"font-size: 13px; font-weight: 600; color: #5A6475\">{{gr.name}}</span>\n          <span style=\"font-size: 24px; font-weight: 700; color: #1E2430\">{{gr.n}} tài khoản</span>\n          <span style=\"font-size: 13px; color: #4A5465\">{{gr.tx}} giao dịch trong nhóm</span>\n          <span style=\"height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden\"><span style=\"display: block; height: 6px; width: {{gr.pct}}%; background: {{gr.bar}}\"></span></span>\n        </button>\n      </sc-for>\n    </div>\n    <div style=\"display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start\">\n      <section class=\"card\" style=\"flex: {{gw.flexDanhSach}}; box-sizing: border-box; min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px\">\n        <h2 style=\"margin: 0; font-size: 18px\">Thành viên {{nh.sel.name}}</h2>\n        <div style=\"display: flex; flex-wrap: wrap; gap: 8px\"><sc-for list=\"{{nh.sel.members}}\" as=\"m\" hint-placeholder-count=\"6\"><button class=\"chip\" onClick=\"{{m.pick}}\">{{m.id}}</button></sc-for></div>\n        <details>\n          <summary>Thứ tự DFS duyệt nhóm này</summary>\n          <p style=\"margin: 8px 0 0; font-size: 14px; line-height: 1.8; color: #1E2430\">{{nh.sel.order}}</p>\n        </details>\n      </section>\n      <section style=\"flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px\">\n        <div role=\"tablist\" aria-label=\"Cách xem sơ đồ\" style=\"display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start\"><sc-for list=\"{{cheDoTabs}}\" as=\"t\" hint-placeholder-count=\"2\"><button role=\"tab\" aria-selected=\"{{t.on}}\" onClick=\"{{t.pick}}\" style=\"min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}\">{{t.label}}</button></sc-for></div>\n        <div class=\"card\" style=\"padding: 6px; overflow: hidden; display: flex; justify-content: center\"><dc-import name=\"GraphView\" nodes=\"{{nh.g.nodes}}\" edges=\"{{nh.g.edges}}\" w=\"{{gw.nhom}}\" h=\"{{ 440 }}\" on-node=\"{{nh.onNode}}\" hint-size=\"720px,440px\"></dc-import></div>\n        <div style=\"display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465\">\n          <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 18px; border-radius: 9px; background: #1E2430; color: #FFFFFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center\">1</span>Thứ tự DFS ghé thăm</span>\n          <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 3px; background: #2F6FED\"></span>Bước đi của DFS, không xét chiều tiền</span>\n          <sc-if value=\"{{full}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 18px; height: 2px; background: #9AA6B8\"></span>Giao dịch khác, giữa hai tài khoản DFS đã gom rồi</span></sc-if>\n        </div>\n      </section>\n    </div>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.thongke}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 20px 22px; display: flex; flex-direction: column; gap: 14px\">\n      <div style=\"display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between\">\n        <div style=\"flex: 0 1 300px; min-width: 220px\">\n          <label for=\"inp-q\" style=\"position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)\">Tìm tài khoản</label>\n          <input id=\"inp-q\" class=\"inp\" value=\"{{q}}\" onChange=\"{{setQ}}\" placeholder=\"Tìm tài khoản…\" autocomplete=\"off\" style=\"height: 44px; font-weight: 500\"/>\n        </div>\n        <div role=\"group\" aria-label=\"Sắp xếp\" style=\"display: flex; gap: 6px; flex-wrap: wrap; align-items: center\">\n          <span style=\"font-size: 13px; color: #5A6475; margin-right: 4px\">Sắp xếp:</span>\n          <sc-for list=\"{{tk.sorts}}\" as=\"s\" hint-placeholder-count=\"3\"><button onClick=\"{{s.pick}}\" aria-pressed=\"{{s.on}}\" style=\"min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.bd}}\">{{s.label}}</button></sc-for>\n        </div>\n      </div>\n      <div style=\"overflow-x: auto\"><table class=\"tbl\">\n        <thead><tr><th>Tài khoản</th><th>Số GD nhận</th><th>Số GD gửi</th><th style=\"text-align: right\">Tổng tiền nhận</th><th style=\"text-align: right\">Tổng tiền gửi</th><th style=\"text-align: right\">Số đối tác</th></tr></thead>\n        <tbody>\n          <sc-for list=\"{{tk.rows}}\" as=\"r\" hint-placeholder-count=\"8\"><tr>\n            <td style=\"font-weight: 700\">{{r.tk}}</td>\n            <td><span style=\"display: flex; align-items: center; gap: 8px\"><span style=\"width: 18px; text-align: right\">{{r.nIn}}</span><span style=\"width: 90px; height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden\"><span style=\"display: block; height: 8px; width: {{r.pIn}}%; background: #2F6FED\"></span></span></span></td>\n            <td><span style=\"display: flex; align-items: center; gap: 8px\"><span style=\"width: 18px; text-align: right\">{{r.nOut}}</span><span style=\"width: 90px; height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden\"><span style=\"display: block; height: 8px; width: {{r.pOut}}%; background: #C2410C\"></span></span></span></td>\n            <td style=\"text-align: right\">{{r.sIn}}</td><td style=\"text-align: right\">{{r.sOut}}</td><td style=\"text-align: right\">{{r.partners}}</td>\n          </tr></sc-for>\n        </tbody>\n      </table></div>\n      <sc-if value=\"{{tk.none}}\" hint-placeholder-val=\"{{ false }}\"><p style=\"margin: 0; font-size: 14px; color: #4A5465\">Không có tài khoản nào khớp “{{q}}”.</p></sc-if>\n      <p style=\"margin: 0; font-size: 13px; color: #5A6475; line-height: 1.55\">Tổng tiền đã chuyển: <b style=\"color: #1E2430\">{{tk.total}}</b></p>\n    </section>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.dothi}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 6px; overflow-x: auto\">\n      <dc-import name=\"GraphView\" nodes=\"{{dt.g.nodes}}\" edges=\"{{dt.g.edges}}\" w=\"{{gw.mangLuoi}}\" h=\"{{ 680 }}\" labels=\"{{ true }}\" on-node=\"{{dt.onNode}}\" on-edge=\"{{dt.onEdge}}\" hint-size=\"1050px,680px\"></dc-import>\n    </section>\n    <div style=\"display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #4A5465\">\n      <span>→ Chiều chuyển tiền</span>\n      <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"min-width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid #B5C0CF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center\">2</span>Số giao dịch, khi có từ 2 trở lên</span>\n      <span style=\"display: flex; align-items: center; gap: 6px\"><span style=\"width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4\"></span>Đang chọn</span>\n    </div>\n    <section class=\"card\" style=\"padding: 20px 22px; display: flex; flex-direction: column; gap: 12px\">\n      <div style=\"display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between\">\n        <h2 style=\"margin: 0; font-size: 18px\">Bảng giao dịch</h2>\n        <div style=\"display: flex; gap: 8px; align-items: center; flex-wrap: wrap\">\n          <span style=\"font-size: 14px; color: #4A5465\">{{dt.label}}</span>\n          <sc-if value=\"{{dt.filtered}}\" hint-placeholder-val=\"{{ false }}\"><button class=\"chip\" onClick=\"{{dt.clear}}\">Bỏ lọc ✕</button></sc-if>\n        </div>\n      </div>\n      <div style=\"overflow: auto; max-height: 380px\"><table class=\"tbl\">\n        <thead><tr><th>Mã giao dịch</th><th>Người gửi</th><th>Người nhận</th><th style=\"text-align: right\">Số tiền</th><th>Thời điểm</th></tr></thead>\n        <tbody><sc-for list=\"{{dt.rows}}\" as=\"r\" hint-placeholder-count=\"8\"><tr><td style=\"color: #4A5465\">{{r.ma}}</td><td style=\"font-weight: 600\">{{r.gui}}</td><td style=\"font-weight: 600\">{{r.nhan}}</td><td style=\"text-align: right; font-weight: 600\">{{r.tien}}</td><td style=\"color: #4A5465\">{{r.tg}}</td></tr></sc-for></tbody>\n      </table></div>\n    </section>\n  </sc-if>\n  \n  <sc-if value=\"{{is.hieunang}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between\">\n      <span style=\"font-size: 15px\">Đo ở {{hn.quyMo}} giao dịch mô phỏng, mất khoảng 15–30 giây</span>\n      <button onClick=\"{{hn.chay}}\" style=\"min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{hn.btnBg}}; color: #FFFFFF; font-size: 15px; font-weight: 600\">{{hn.btn}}</button>\n    </section>\n    <sc-if value=\"{{hn.co}}\" hint-placeholder-val=\"{{ false }}\">\n      <section class=\"card\" style=\"padding: 20px 22px; display: flex; flex-direction: column; gap: 14px\">\n        <div style=\"display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between\">\n          <h2 style=\"margin: 0; font-size: 18px\">Thời gian chạy (mili giây)</h2>\n          <span style=\"font-size: 13px; font-weight: 600; color: {{hn.cungMau}}\">{{hn.cung}}</span>\n        </div>\n        <div style=\"overflow-x: auto\"><table class=\"tbl\">\n          <thead><tr><th>Thao tác</th><th>Cách làm</th><th>Big-O</th><sc-for list=\"{{hn.cot}}\" as=\"c\" hint-placeholder-count=\"3\"><th style=\"text-align: right\">{{c}}</th></sc-for></tr></thead>\n          <tbody><sc-for list=\"{{hn.dong}}\" as=\"r\" hint-placeholder-count=\"6\"><tr>\n            <td style=\"font-weight: 600\">{{r.thaoTac}}</td>\n            <td><span style=\"display: flex; align-items: center; gap: 8px\"><span style=\"width: 10px; height: 10px; border-radius: 50%; background: {{r.mau}}\"></span>{{r.cach}}</span></td>\n            <td>{{r.bigO}}</td>\n            <sc-for list=\"{{r.gt}}\" as=\"v\" hint-placeholder-count=\"3\"><td style=\"text-align: right; font-weight: {{r.dam}}\">{{v}}</td></sc-for>\n          </tr></sc-for></tbody>\n        </table></div>\n        <div style=\"display: flex; flex-wrap: wrap; gap: 10px\">\n          <sc-for list=\"{{hn.nhanh}}\" as=\"x\" hint-placeholder-count=\"3\"><span style=\"padding: 8px 12px; border-radius: 10px; background: #EAF7EF; color: #1F5C38; font-size: 13px\">{{x}}</span></sc-for>\n        </div>\n        <p style=\"margin: 0; font-size: 13px; color: #5A6475; line-height: 1.55\">Dữ liệu tăng 10 lần: O(n) và O(V+E) chậm đi khoảng 10–20 lần, còn O(n²) và O(V·E) chậm đi khoảng 100 lần hoặc hơn.</p>\n      </section>\n    </sc-if>\n  </sc-if>\n\n  \n  <sc-if value=\"{{is.venhom}}\" hint-placeholder-val=\"{{ false }}\">\n    <section class=\"card\" style=\"padding: 20px 22px; display: flex; flex-direction: column; gap: 12px\">\n      <h2 style=\"margin: 0; font-size: 18px\">{{nhom.ten}} · {{nhom.deTai}}</h2>\n      <div style=\"overflow-x: auto\"><table class=\"tbl\">\n        <thead><tr><th>MSSV</th><th>Họ tên</th><th>Vai trò</th><th>Phần phụ trách</th><th style=\"text-align: right\">% đóng góp</th></tr></thead>\n        <tbody><sc-for list=\"{{nhom.thanhVien}}\" as=\"m\" hint-placeholder-count=\"4\"><tr><td>{{m.mssv}}</td><td style=\"font-weight: 600\">{{m.ho_ten}}</td><td>{{m.vai_tro}}</td><td style=\"white-space: normal\">{{m.phan_cong}}</td><td style=\"text-align: right\">{{m.dong_gop}}</td></tr></sc-for></tbody>\n      </table></div>\n      <p style=\"margin: 0; font-size: 14px; line-height: 1.55; color: #3A4454\">{{nhom.viecChung}}</p>\n      <div style=\"display: flex; flex-wrap: wrap; gap: 8px\"><sc-for list=\"{{nhom.lienKet}}\" as=\"l\" hint-placeholder-count=\"3\"><a class=\"chip\" href=\"{{l.url}}\" target=\"_blank\" rel=\"noopener\" style=\"display: flex; align-items: center; text-decoration: none\">{{l.ten}}</a></sc-for></div>\n    </section>\n    <section class=\"card\" style=\"padding: 20px 22px; display: flex; flex-direction: column; gap: 12px\">\n      <h2 style=\"margin: 0; font-size: 18px\">Khai báo sử dụng AI</h2>\n      <div style=\"overflow-x: auto\"><table class=\"tbl\">\n        <thead><tr><th>Công cụ</th><th>Mục đích</th><th>Phần có hỗ trợ</th></tr></thead>\n        <tbody><sc-for list=\"{{nhom.ai}}\" as=\"a\" hint-placeholder-count=\"2\"><tr><td style=\"font-weight: 600\">{{a.cong_cu}}</td><td style=\"white-space: normal\">{{a.muc_dich}}</td><td style=\"white-space: normal\">{{a.phan}}</td></tr></sc-for></tbody>\n      </table></div>\n    </section>\n  </sc-if>\n</main>\n</div>\n";
-const TPL_GRAPH_SRC = "\n<div role=\"img\" aria-label=\"Sơ đồ mạng lưới: mỗi vòng tròn là một tài khoản, mũi tên chỉ chiều chuyển tiền\" style=\"position: relative; width: {{w}}px; height: {{h}}px; background: #FBFCFE; border-radius: 16px; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; box-sizing: border-box; background-image: radial-gradient(#E3E8EF 1px, transparent 1px); background-size: 22px 22px\">\n  <sc-for list=\"{{edges}}\" as=\"e\" hint-placeholder-count=\"0\">\n    <div style=\"position: absolute; left: {{e.x}}px; top: {{e.y}}px; width: {{e.len}}px; height: {{e.th}}px; background: {{e.color}}; transform-origin: 0 50%; transform: rotate({{e.deg}}deg); border-radius: 3px; pointer-events: none\"></div>\n    <div style=\"position: absolute; left: {{e.ax}}px; top: {{e.ay}}px; width: 0; height: 0; border-left: 11px solid {{e.mau}}; border-top: 6px solid transparent; border-bottom: 6px solid transparent; transform-origin: 11px 6px; transform: rotate({{e.degMui}}deg); pointer-events: none\"></div>\n  </sc-for>\n  <sc-if value=\"{{labels}}\" hint-placeholder-val=\"{{ false }}\">\n    <sc-for list=\"{{edges}}\" as=\"e\" hint-placeholder-count=\"0\">\n      <button onClick=\"{{e.pick}}\" aria-label=\"{{e.aria}}\" title=\"{{e.aria}}\" style=\"position: absolute; left: {{e.mx}}px; top: {{e.my}}px; transform: translate(-50%, -50%); min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; border: 1.5px solid {{e.lbd}}; background: {{e.lbg}}; color: {{e.lfg}}; font-family: inherit; font-size: 11px; font-weight: 700; line-height: 20px; cursor: pointer; box-shadow: {{e.bong}}\">{{e.count}}</button>\n    </sc-for>\n  </sc-if>\n  <sc-for list=\"{{nodes}}\" as=\"n\" hint-placeholder-count=\"0\">\n    <button onClick=\"{{n.pick}}\" aria-label=\"Tài khoản {{n.id}}\" title=\"{{n.id}}\" style=\"position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid {{n.bd}}; background: {{n.bg}}; color: {{n.fg}}; box-shadow: {{n.ring}}; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1\">\n      <span style=\"font-size: 8px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.8\">TK</span>\n      <span style=\"font-size: 12px; font-weight: 700; margin-top: 2px\">{{n.short}}</span>\n      <sc-if value=\"{{n.hasBadge}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"position: absolute; top: -7px; right: -9px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #1E2430; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; box-sizing: border-box\">{{n.badge}}</span></sc-if>\n    </button>\n  </sc-for>\n  <sc-if value=\"{{empty}}\" hint-placeholder-val=\"{{ false }}\">\n    <div style=\"position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5A6475\">Chưa có tài khoản để hiển thị</div>\n  </sc-if>\n</div>\n";
+const TPL_MAIN_SRC = `
+<div style="min-height: 1080px; display: flex; flex-wrap: wrap; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1E2430; background: #F5F7FA">
+
+<nav aria-label="Chức năng" style="flex: 1 1 280px; max-width: 280px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E8EF; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 0 8px">
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: #2F6FED; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM5 17a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM19 17a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM11 7l-5 10M13 7l5 10M7 19h10"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 16px; font-weight: 700; line-height: 1.25">Tra cứu chuyển tiền</span>
+      <span style="font-size: 12px; color: #5A6475">Đề tài 30 · BAF713</span>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: {{sess.bg}}">
+    <span style="width: 10px; height: 10px; border-radius: 50%; background: {{sess.dot}}; flex: none"></span>
+    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <span style="font-size: 13px; font-weight: 600">{{sess.title}}</span>
+      <sc-if value="{{sess.hasSub}}"><span style="font-size: 12px; color: #5A6475">{{sess.sub}}</span></sc-if>
+    </span>
+  </div>
+
+  <sc-if value="{{kg.has}}">
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid {{kg.bd}}; background: {{kg.bg}}">
+      <span style="font-size: 13px; font-weight: 600">Khoảng thời gian xét</span>
+      <div style="display: flex; gap: 6px">
+        <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #5A6475">Từ ngày<input type="date" value="{{kg.tu}}" min="{{kg.min}}" max="{{kg.max}}" onChange="{{kg.setTu}}" aria-label="Từ ngày" style="min-height: 36px; padding: 0 6px; border-radius: 8px; border: 1.5px solid #CBD3DE; font-size: 12.5px; font-family: inherit; color: #1E2430; background: #FFFFFF; min-width: 0"/></label>
+        <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #5A6475">Đến ngày<input type="date" value="{{kg.den}}" min="{{kg.min}}" max="{{kg.max}}" onChange="{{kg.setDen}}" aria-label="Đến ngày" style="min-height: 36px; padding: 0 6px; border-radius: 8px; border: 1.5px solid #CBD3DE; font-size: 12.5px; font-family: inherit; color: #1E2430; background: #FFFFFF; min-width: 0"/></label>
+      </div>
+      <span style="font-size: 12px; line-height: 1.45; color: {{kg.fg}}">{{kg.note}}</span>
+      <sc-if value="{{kg.loc}}"><button onClick="{{kg.reset}}" style="align-self: flex-start; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1.5px solid #9DB8F2; background: #FFFFFF; color: #1D4FC4; font-size: 12.5px; font-weight: 600">Xem toàn bộ tệp</button></sc-if>
+    </div>
+  </sc-if>
+
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <sc-for list="{{nav}}" as="it">
+      <sc-if value="{{it.isLine}}">
+        <div style="height: 1px; background: #E3E8EF; margin: 10px 12px"></div>
+      </sc-if>
+      <sc-if value="{{it.isItem}}">
+        <button onClick="{{it.go}}" aria-current="{{it.current}}" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 0; text-align: left; background: {{it.bg}}; color: {{it.fg}}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span style="flex: 1; font-size: 14px; font-weight: {{it.weight}}">{{it.label}}</span>
+          <sc-if value="{{it.hasAlgo}}"><span style="font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: #FDEEE3; color: #9A3412">{{it.algo}}</span></sc-if>
+        </button>
+      </sc-if>
+    </sc-for>
+  </div>
+
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; flex-direction: column; gap: 8px; max-width: 900px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <h1 style="margin: 0; font-size: 30px; line-height: 1.25; font-weight: 700">{{cur.label}}</h1>
+      <sc-if value="{{dangXuLy}}"><span role="status" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #EEF4FF; color: #1D4FC4; font-size: 13px; font-weight: 600"><span class="xoay"></span>Đang xử lý…</span></sc-if>
+    </div>
+  </header>
+
+  <sc-if value="{{showEx04}}">
+    <section class="card" style="padding: 48px 32px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+      <div style="width: 64px; height: 64px; border-radius: 20px; background: #EEF4FF; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+      </div>
+      <h2 style="margin: 0; font-size: 18px">Chưa có dữ liệu để tra cứu</h2>
+      <button onClick="{{goNap}}" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: #2F6FED; color: #FFFFFF; font-size: 15px; font-weight: 600">Nạp dữ liệu ngay</button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{is.nap}}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+      <section class="card" style="flex: 1 1 420px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <input id="tep-csv" type="file" accept=".csv,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange="{{chonTep}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"/>
+        <label for="tep-csv" onDragOver="{{keoQua}}" onDragLeave="{{keoRa}}" onDrop="{{thaTep}}" style="border: 2px dashed {{keo.bd}}; border-radius: 14px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: {{keo.bg}}; text-align: center; cursor: pointer">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+          <span style="font-size: 15px; font-weight: 600">Kéo thả tệp vào đây hoặc bấm để chọn</span>
+          <span style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 4px">
+            <span style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #E7F6EC; color: #1F7A45; font-size: 12px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>Excel .xlsx</span>
+            <span style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #FFF1E6; color: #B4500B; font-size: 12px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"></path></svg>CSV .csv</span>
+            <span style="font-size: 12px; color: #5A6475">tối đa 5 MB</span>
+          </span>
+        </label>
+        <sc-if value="{{loiTep.has}}">
+          <div role="alert" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #FDECEA; border: 1px solid #F5C2BC; color: #8C1D13; font-size: 13px; line-height: 1.5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 8v5M12 16.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+            <span>{{loiTep.msg}}</span>
+          </div>
+        </sc-if>
+        <h2 style="margin: 0; font-size: 18px">Tệp mẫu</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{files}}" as="f">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: {{f.bg}}; border: 1.5px solid {{f.bd}}">
+              <span style="flex: 1 1 140px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600; overflow-wrap: anywhere">{{f.name}}</span>
+                <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{f.tagBg}}; color: {{f.tagFg}}">{{f.tag}}</span>
+              </span>
+            <a href="{{f.urlX}}" download="{{f.nameX}}" target="_blank" rel="noopener" aria-label="Tải {{f.nameX}}" style="min-height: 40px; padding: 0 10px; flex: none; border-radius: 10px; border: 1.5px solid #BFE3CC; background: #FFFFFF; color: #1F7A45; display: flex; align-items: center; gap: 5px; text-decoration: none; font-size: 12px; font-weight: 600">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Excel
+            </a>
+            <a href="{{f.urlC}}" download="{{f.nameC}}" target="_blank" rel="noopener" aria-label="Tải {{f.nameC}}" style="min-height: 40px; padding: 0 10px; flex: none; border-radius: 10px; border: 1.5px solid #F3D2B8; background: #FFFFFF; color: #B4500B; display: flex; align-items: center; gap: 5px; text-decoration: none; font-size: 12px; font-weight: 600">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>CSV
+            </a>
+              <button onClick="{{f.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #2F6FED; background: {{f.btnBg}}; color: {{f.btnFg}}; font-size: 13px; font-weight: 600; flex: none">{{f.btn}}</button>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <section class="card" style="flex: 1 1 460px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 18px">Tệp cần có 5 cột, tên cột viết đúng như mẫu</h2>
+        <sc-if value="{{khung.has}}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #F3F7FF; border: 1px solid #CFDDFB">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #FFFFFF; border: 1px solid #CFDDFB; display: flex; align-items: center; justify-content: center; flex: none">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11M14 9v11"></path></svg>
+            </div>
+            <span style="flex: 1 1 140px; min-width: 0; font-size: 14px; font-weight: 700; color: #1E2430">Tải khung trống</span>
+            <span style="display: flex; gap: 8px; flex: none">
+              <a href="{{khung.x}}" download="khung_nhap_lieu.xlsx" target="_blank" rel="noopener" aria-label="Tải khung Excel khung_nhap_lieu.xlsx" style="min-height: 38px; padding: 0 12px; border-radius: 10px; border: 0; background: #1F7A45; color: #FFFFFF; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Excel
+              </a>
+              <a href="{{khung.c}}" download="khung_nhap_lieu.csv" target="_blank" rel="noopener" aria-label="Tải khung CSV khung_nhap_lieu.csv" style="min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #F3D2B8; background: #FFFFFF; color: #B4500B; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>CSV
+              </a>
+            </span>
+          </div>
+        </sc-if>
+        <div role="tablist" aria-label="Loại tệp" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start">
+          <sc-for list="{{csvTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 38px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{csvTable}}">
+          <div style="border: 1px solid #DCE2EA; border-radius: 12px; overflow: hidden">
+            <div style="overflow-x: auto"><table style="border-collapse: collapse; font-size: 12px; min-width: 100%">
+              <thead>
+              <tr>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA"></th>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA">A</th>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA">B</th>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA">C</th>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA">D</th>
+              <th style="padding: 4px 8px; background: #F0F3F7; color: #5A6475; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid #DCE2EA">E</th>
+              </tr></thead>
+              <tbody>
+              <tr>
+              <td style="padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px">1</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF">ma_giao_dich</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF">tai_khoan_gui</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF">tai_khoan_nhan</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF">so_tien</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left; font-weight: 700; color: #1D4FC4; background: #F7FAFF">thoi_gian</td>
+              </tr>
+              <tr>
+              <td style="padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px">2</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">GD000101</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0045</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0187</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">48.500.000</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">01/11/2026 14:54</td>
+              </tr>
+              <tr>
+              <td style="padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px">3</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">GD000102</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0045</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0203</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">15.000.000</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">01/11/2026 19:39</td>
+              </tr>
+              <tr>
+              <td style="padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px">4</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">GD000103</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0045</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: left">TK0264</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">22.000.000</td>
+              <td style="padding: 5px 7px; border: 1px solid #E3E8EF; white-space: nowrap; text-align: right">01/11/2026 22:42</td>
+              </tr>
+              <tr>
+              <td style="padding: 5px 4px; background: #F0F3F7; color: #5A6475; font-size: 11px; text-align: center; border: 1px solid #DCE2EA; width: 22px">…</td>
+              <td colspan="5" style="padding: 6px 10px; border: 1px solid #E3E8EF; color: #5A6475; text-align: center">…</td>
+              </tr>
+              </tbody></table></div>
+            <div style="display: flex; align-items: center; gap: 2px; padding: 0 8px; background: #F0F3F7; border-top: 1px solid #DCE2EA; font-size: 12px">
+              <span style="padding: 6px 12px; background: #FFFFFF; color: #1F7A45; font-weight: 600; border-bottom: 2px solid #1F7A45">GiaoDich</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4A5465; line-height: 1.5">
+            <span>• Ứng dụng đọc trang tính đầu tiên có đủ 5 cột</span>
+            <span>• Tệp <b>.xls</b> hoặc có mật khẩu: lưu lại thành <b>.xlsx</b> rồi nạp</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{csvText}}">
+          <div style="border-radius: 12px; background: #17202E; padding: 14px 0; overflow-x: auto">
+            <sc-for list="{{csvLines}}" as="ln">
+              <div style="display: flex; gap: 14px; padding: 2px 16px; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 12px; line-height: 1.75; white-space: pre">
+                <span style="width: 16px; text-align: right; color: #7D8BA0; flex: none">{{ln.n}}</span>
+                <span><sc-for list="{{ln.parts}}" as="pt"><span style="color: {{pt.c}}; font-weight: {{pt.w}}">{{pt.t}}</span></sc-for></span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4A5465; line-height: 1.5">
+            <span>• Các giá trị cách nhau bằng <b style="color: #C2410C">dấu phẩy</b> hoặc <b style="color: #C2410C">dấu chấm phẩy</b></span>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5465; line-height: 1.5">
+          <span style="font-weight: 600; color: #1E2430">Dòng bị bỏ qua khi:</span>
+          <span>• Mã giao dịch trống hoặc trùng với dòng khác</span>
+          <span>• Thiếu tài khoản gửi/nhận, hoặc tài khoản gửi trùng tài khoản nhận</span>
+          <span>• Số tiền không phải số nguyên lớn hơn 0</span>
+          <span>• Thời gian không đúng dạng ngày giờ (vd 14/11/2026 21:05)</span>
+        </div>
+      </section>
+    </div>
+
+    <sc-if value="{{nap.has}}">
+      <section class="card" role="status" style="padding: 24px; display: flex; flex-direction: column; gap: 18px; border-color: {{nap.bd}}">
+        <div style="display: flex; gap: 16px; align-items: flex-start">
+          <div style="width: 48px; height: 48px; border-radius: 14px; background: {{nap.iconBg}}; display: flex; align-items: center; justify-content: center; flex: none">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{nap.iconFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{nap.icon}}"></path></svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0; font-size: 18px">{{nap.title}}</h2>
+            <sc-if value="{{nap.msg}}"><p style="margin: 0; font-size: 15px; color: #4A5465; line-height: 1.6">{{nap.msg}}</p></sc-if>
+            <sc-if value="{{nap.hasSrc}}"><span style="align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{nap.srcBg}}; color: {{nap.srcFg}}">{{nap.src}}</span></sc-if>
+          </div>
+        </div>
+        <sc-if value="{{nap.showStats}}">
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{nap.stats}}" as="s">
+              <div style="padding: 16px; border-radius: 12px; background: #F5F7FA; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 28px; font-weight: 700; color: {{s.color}}">{{s.v}}</span>
+                <span style="font-size: 13px; color: #4A5465">{{s.k}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{nap.hasErr}}">
+          <details open="{{ true }}">
+            <summary>Xem {{nap.errCount}} dòng bị bỏ qua và lý do</summary>
+            <div style="overflow-x: auto; margin-top: 10px; border: 1px solid #E3E8EF; border-radius: 12px"><table class="tbl">
+              <thead><tr><th>Dòng</th><th>Mã giao dịch</th><th>Lý do bỏ qua</th></tr></thead>
+              <tbody><sc-for list="{{nap.errors}}" as="e"><tr><td>{{e.dong}}</td><td style="font-weight: 600">{{e.ma}}</td><td style="white-space: normal; min-width: 260px">{{e.lyDo}}</td></tr></sc-for></tbody>
+            </table></div>
+          </details>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ready}}">
+      <section style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px">
+          <sc-for list="{{tasks}}" as="t">
+            <button onClick="{{t.go}}" class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: left">
+              <span style="width: 40px; height: 40px; border-radius: 12px; background: #EEF4FF; color: #2F6FED; display: flex; align-items: center; justify-content: center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+              </span>
+              <span style="font-size: 15px; font-weight: 700; color: #1E2430">{{t.label}}</span>
+              <span style="font-size: 13px; color: #4A5465; line-height: 1.5">{{t.short}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{is.lienhe}}">
+    <section class="card" style="padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 24px">
+      <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <label for="inp-src" style="font-size: 14px; font-weight: 600">Tài khoản cần tra cứu</label>
+        <div style="display: flex; gap: 8px">
+          <input id="inp-src" class="inp" value="{{src}}" onChange="{{setSrc}}" placeholder="Gõ mã, ví dụ TK0045" autocomplete="off"/>
+          <sc-if value="{{fSrc.typed}}"><button onClick="{{clrSrc}}" aria-label="Xóa ô tài khoản" class="chip" style="min-height: 48px; border-radius: 12px">Đổi</button></sc-if>
+        </div>
+        <sc-if value="{{fSrc.status}}"><span style="font-size: 13px; font-weight: 600; color: {{fSrc.stColor}}">{{fSrc.status}}</span></sc-if>
+        <sc-if value="{{fSrc.hasSug}}">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 12.5px; color: #5A6475">{{fSrc.sugLabel}}</span><div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin"><sc-for list="{{fSrc.sug}}" as="o"><button onClick="{{o.pick}}" aria-label="{{o.aria}}" style="flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap"><span style="font-size: 14px; font-weight: 600; color: #1E2430">{{o.id}}</span><span style="font-size: 11.5px; color: #7A8596">{{o.n}}</span></button></sc-for></div></div>
+        </sc-if>
+      </div>
+      <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px">
+        <span id="lbl-k" style="font-size: 14px; font-weight: 600">Số bước tối đa</span>
+        <div role="group" aria-labelledby="lbl-k" style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{kOpts}}" as="o"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{o.aria}}" style="min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; border: 1.5px solid {{o.bd}}">{{o.label}}</button></sc-for>
+        </div>
+      </div>
+      <div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid #EEF1F5">
+        <div role="tablist" aria-label="Thời gian giao dịch" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7"><sc-for list="{{tgTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for></div>
+        <span style="font-size: 13px; color: #5A6475; flex: 1 1 260px">{{tgGhiChu}}</span>
+      </div>
+    </section>
+
+    <sc-if value="{{lh.ok}}">
+      <div class="card" style="padding: 16px 22px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+          <p style="margin: 0; font-size: 17px; line-height: 1.5">{{lh.sentence}}</p>
+          <sc-if value="{{lh.hist.has}}">
+            <button onClick="{{lh.hist.goBack}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #2F6FED; background: #FFFFFF; color: #2F6FED; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>{{lh.hist.back}}
+            </button>
+          </sc-if>
+        </div>
+        <sc-if value="{{lh.hist.has}}">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #5A6475">
+            <span>Đã xem:</span>
+            <sc-for list="{{lh.hist.trail}}" as="h"><button onClick="{{h.pick}}" aria-label="Quay lại {{h.id}}" style="min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; color: #1E2430; font-size: 13px; font-weight: 600">{{h.id}}</button><span aria-hidden="true">›</span></sc-for>
+            <span style="padding: 4px 10px; border-radius: 999px; background: #1D4FC4; color: #FFFFFF; font-size: 13px; font-weight: 700">{{lh.hist.cur}}</span>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start">
+        <section style="flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <div role="tablist" aria-label="Cách xem sơ đồ" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start"><sc-for list="{{cheDoTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for></div>
+          <div class="card" style="padding: 8px; overflow: hidden; display: flex; justify-content: center"><dc-import name="GraphView" nodes="{{lh.g.nodes}}" edges="{{lh.g.edges}}" w="{{gw.lienHe}}" h="{{ 540 }}" on-node="{{lh.onNode}}"></dc-import></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4"></span>Tài khoản đang tra cứu</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #C2410C"></span>Tài khoản có quan hệ</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #C2410C"></span>Đường BFS đi, ít chặng nhất</span>
+            <sc-if value="{{full}}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #9AA6B8"></span>{{lh.chuXam}}</span></sc-if>
+          </div>
+          <sc-if value="{{lh.ghiChu}}"><p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: #1E2430; background: #F5F7FA; border: 1px solid #E3E8EF; border-radius: 10px; padding: 10px 12px">{{lh.ghiChu}}</p></sc-if>
+        </section>
+        <section class="card" style="flex: {{gw.flexDanhSach}}; box-sizing: border-box; min-width: 0; max-height: {{gw.caoDanhSach}}px; overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+          <sc-if value="{{lh.empty}}"><p style="margin: 6px 0 0; font-size: 14px; color: #4A5465">Không có tài khoản nào nhận tiền từ {{lh.src}} trong phạm vi này.</p></sc-if>
+          <sc-for list="{{lh.steps}}" as="sg">
+            <div style="padding: 10px 0 6px; font-size: 12.5px; font-weight: 700; color: #5A6475">{{sg.title}}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px">
+              <sc-for list="{{sg.rows}}" as="r">
+                <button onClick="{{r.pick}}" aria-label="Tra cứu tiếp từ {{r.tk}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 12px; border-radius: 10px; border: 1px solid #E3E8EF; background: #FFFFFF; text-align: left; min-height: 0">
+                  <span style="font-size: 14px; font-weight: 700; color: #1E2430">{{r.tk}}</span>
+                  <span style="font-size: 12px; color: #5A6475; line-height: 1.45">{{r.path}}</span>
+                  <span style="font-size: 12px; font-weight: 600; color: #9A3412">{{r.tien}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+      <details class="card" style="padding: 14px 22px">
+        <summary>Cách BFS duyệt từng lượt</summary>
+        <div style="overflow-x: auto; margin-top: 10px"><table class="tbl">
+          <thead><tr><th>Lượt</th><th>Lấy ra khỏi hàng đợi</th><th>Ở bước</th><th>Đưa thêm vào hàng đợi</th></tr></thead>
+          <tbody><sc-for list="{{lh.log}}" as="l"><tr><td>{{l.i}}</td><td style="font-weight: 600">{{l.u}}</td><td>{{l.d}}</td><td>{{l.add}}</td></tr></sc-for></tbody>
+        </table></div>
+      </details>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{is.duongdi}}">
+    <section class="card" style="padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <label for="inp-a" style="font-size: 14px; font-weight: 600">Từ tài khoản</label>
+        <input id="inp-a" class="inp" value="{{a}}" onChange="{{setA}}" placeholder="Gõ mã, ví dụ TK0045" autocomplete="off"/>
+        <sc-if value="{{fA.status}}"><span style="font-size: 13px; font-weight: 600; color: {{fA.stColor}}">{{fA.status}}</span></sc-if>
+        <sc-if value="{{fA.hasSug}}"><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 12.5px; color: #5A6475">{{fA.sugLabel}}</span><div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin"><sc-for list="{{fA.sug}}" as="o"><button onClick="{{o.pick}}" aria-label="{{o.aria}}" style="flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap"><span style="font-size: 14px; font-weight: 600; color: #1E2430">{{o.id}}</span><span style="font-size: 11.5px; color: #7A8596">{{o.n}}</span></button></sc-for></div></div></sc-if>
+      </div>
+      <button onClick="{{swap}}" aria-label="Đổi chỗ hai tài khoản" title="Đổi chỗ" style="margin-top: 30px; width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid #CBD3DE; background: #FFFFFF; color: #1D4FC4; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>
+      </button>
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <label for="inp-b" style="font-size: 14px; font-weight: 600">Đến tài khoản</label>
+        <input id="inp-b" class="inp" value="{{b}}" onChange="{{setB}}" placeholder="Gõ mã, ví dụ TK0912" autocomplete="off"/>
+        <sc-if value="{{fB.status}}"><span style="font-size: 13px; font-weight: 600; color: {{fB.stColor}}">{{fB.status}}</span></sc-if>
+        <sc-if value="{{fB.hasSug}}"><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-size: 12.5px; color: #5A6475">{{fB.sugLabel}}</span><div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin"><sc-for list="{{fB.sug}}" as="o"><button onClick="{{o.pick}}" aria-label="{{o.aria}}" style="flex: none; display: flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DCE6; background: #FFFFFF; white-space: nowrap"><span style="font-size: 14px; font-weight: 600; color: #1E2430">{{o.id}}</span><span style="font-size: 11.5px; color: #7A8596">{{o.n}}</span></button></sc-for></div></div></sc-if>
+      </div>
+      <div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid #EEF1F5">
+        <div role="tablist" aria-label="Thời gian giao dịch" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7"><sc-for list="{{tgTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for></div>
+        <span style="font-size: 13px; color: #5A6475; flex: 1 1 260px">{{tgGhiChu}}</span>
+      </div>
+    </section>
+
+    <sc-if value="{{dd.err}}">
+      <div role="alert" class="card" style="padding: 16px 18px; border-color: {{dd.bd}}; background: {{dd.bg}}; font-size: 15px; color: {{dd.fg}}; line-height: 1.55">{{dd.msg}}</div>
+    </sc-if>
+
+    <sc-if value="{{dd.ok}}">
+      <div class="card" style="padding: 18px 22px"><p style="margin: 0; font-size: 17px; line-height: 1.5">{{dd.sentence}}</p></div>
+    </sc-if>
+    <div style="display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start">
+      <sc-if value="{{dd.ok}}">
+        <section class="card" style="flex: {{gw.flexChang}}; box-sizing: border-box; min-width: 0; padding: 22px; display: flex; flex-direction: column">
+          <sc-for list="{{dd.timeline}}" as="t">
+            <sc-if value="{{t.isNode}}">
+              <div style="display: flex; align-items: center; gap: 14px">
+                <span style="width: 40px; height: 40px; border-radius: 50%; background: {{t.bg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none">{{t.n}}</span>
+                <span style="font-size: 16px; font-weight: 700">{{t.tk}}</span>
+                <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F5F7FA; color: #4A5465">{{t.role}}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{t.isHop}}">
+              <div style="display: flex; gap: 14px">
+                <span style="width: 40px; display: flex; justify-content: center; flex: none"><span style="width: 3px; background: #F2B48C; border-radius: 2px"></span></span>
+                <div style="flex: 1; margin: 8px 0; padding: 12px 14px; border-radius: 12px; background: #FFF8F3; border: 1px solid #F7D6BF; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-size: 13px; font-weight: 600; color: #9A3412">Chặng {{t.chang}} · {{t.count}} giao dịch</span>
+                  <sc-for list="{{t.txs}}" as="x">
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; align-items: baseline">
+                      <span style="font-weight: 700">{{x.tien}}</span>
+                      <span style="color: #4A5465">{{x.tg}}</span>
+                      <span style="color: #5A6475; font-size: 13px">Mã {{x.ma}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </sc-for>
+        </section>
+      </sc-if>
+      <sc-if value="{{dd.showGraph}}">
+        <section style="flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <div role="tablist" aria-label="Cách xem sơ đồ" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start"><sc-for list="{{cheDoTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for></div>
+          <div class="card" style="padding: 6px; overflow: hidden"><dc-import name="GraphView" nodes="{{dd.g.nodes}}" edges="{{dd.g.edges}}" w="{{gw.duongDi}}" h="{{ 420 }}" on-node="{{dd.onNode}}"></dc-import></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4"></span>Điểm đầu và điểm cuối</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #C2410C"></span>Tài khoản trung gian</span>
+            <sc-if value="{{full}}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #E3ECFD; border: 1.5px solid #8FB0F0"></span>Tài khoản trên tuyến khác</span></sc-if>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #C2410C"></span>Đường BFS tìm được, ít chặng nhất</span>
+            <sc-if value="{{full}}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #9AA6B8"></span>Giao dịch khác, không nằm trên đường này</span></sc-if>
+          </div>
+          <sc-if value="{{dd.ghiChu}}"><p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: #1E2430; background: #F5F7FA; border: 1px solid #E3E8EF; border-radius: 10px; padding: 10px 12px">{{dd.ghiChu}}</p></sc-if>
+        </section>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{is.nhom}}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px">
+      <sc-for list="{{nh.groups}}" as="gr">
+        <button onClick="{{gr.pick}}" aria-pressed="{{gr.on}}" style="padding: 18px; border-radius: 16px; text-align: left; background: {{gr.bg}}; border: 2px solid {{gr.bd}}; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; color: #5A6475">{{gr.name}}</span>
+          <span style="font-size: 24px; font-weight: 700; color: #1E2430">{{gr.n}} tài khoản</span>
+          <span style="font-size: 13px; color: #4A5465">{{gr.tx}} giao dịch trong nhóm</span>
+          <span style="height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden"><span style="display: block; height: 6px; width: {{gr.pct}}%; background: {{gr.bar}}"></span></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: {{gw.xep}}; gap: 20px; align-items: flex-start">
+      <section class="card" style="flex: {{gw.flexDanhSach}}; box-sizing: border-box; min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 18px">Thành viên {{nh.sel.name}}</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{nh.sel.members}}" as="m"><button class="chip" onClick="{{m.pick}}">{{m.id}}</button></sc-for></div>
+        <details>
+          <summary>Thứ tự DFS duyệt nhóm này</summary>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.8; color: #1E2430">{{nh.sel.order}}</p>
+        </details>
+      </section>
+      <section style="flex: {{gw.flexSoDo}}; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div role="tablist" aria-label="Cách xem sơ đồ" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F3F7; align-self: flex-start"><sc-for list="{{cheDoTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button></sc-for></div>
+        <div class="card" style="padding: 6px; overflow: hidden; display: flex; justify-content: center"><dc-import name="GraphView" nodes="{{nh.g.nodes}}" edges="{{nh.g.edges}}" w="{{gw.nhom}}" h="{{ 440 }}" on-node="{{nh.onNode}}"></dc-import></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A5465">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 9px; background: #1E2430; color: #FFFFFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">1</span>Thứ tự DFS ghé thăm</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #2F6FED"></span>Bước đi của DFS, không xét chiều tiền</span>
+          <sc-if value="{{full}}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #9AA6B8"></span>Giao dịch khác, giữa hai tài khoản DFS đã gom rồi</span></sc-if>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{is.thongke}}">
+    <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+        <div style="flex: 0 1 300px; min-width: 220px">
+          <label for="inp-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tìm tài khoản</label>
+          <input id="inp-q" class="inp" value="{{q}}" onChange="{{setQ}}" placeholder="Tìm tài khoản…" autocomplete="off" style="height: 44px; font-weight: 500"/>
+        </div>
+        <div role="group" aria-label="Sắp xếp" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+          <span style="font-size: 13px; color: #5A6475; margin-right: 4px">Sắp xếp:</span>
+          <sc-for list="{{tk.sorts}}" as="s"><button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.bd}}">{{s.label}}</button></sc-for>
+        </div>
+      </div>
+      <div style="overflow-x: auto"><table class="tbl">
+        <thead><tr><th>Tài khoản</th><th>Số GD nhận</th><th>Số GD gửi</th><th style="text-align: right">Tổng tiền nhận</th><th style="text-align: right">Tổng tiền gửi</th><th style="text-align: right">Số đối tác</th></tr></thead>
+        <tbody>
+          <sc-for list="{{tk.rows}}" as="r"><tr>
+            <td style="font-weight: 700">{{r.tk}}</td>
+            <td><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; text-align: right">{{r.nIn}}</span><span style="width: 90px; height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden"><span style="display: block; height: 8px; width: {{r.pIn}}%; background: #2F6FED"></span></span></span></td>
+            <td><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; text-align: right">{{r.nOut}}</span><span style="width: 90px; height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden"><span style="display: block; height: 8px; width: {{r.pOut}}%; background: #C2410C"></span></span></span></td>
+            <td style="text-align: right">{{r.sIn}}</td><td style="text-align: right">{{r.sOut}}</td><td style="text-align: right">{{r.partners}}</td>
+          </tr></sc-for>
+        </tbody>
+      </table></div>
+      <sc-if value="{{tk.none}}"><p style="margin: 0; font-size: 14px; color: #4A5465">Không có tài khoản nào khớp “{{q}}”.</p></sc-if>
+      <p style="margin: 0; font-size: 13px; color: #5A6475; line-height: 1.55">Tổng tiền đã chuyển: <b style="color: #1E2430">{{tk.total}}</b></p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{is.dothi}}">
+    <section class="card" style="padding: 6px; overflow-x: auto">
+      <dc-import name="GraphView" nodes="{{dt.g.nodes}}" edges="{{dt.g.edges}}" w="{{gw.mangLuoi}}" h="{{ 680 }}" labels="{{ true }}" on-node="{{dt.onNode}}" on-edge="{{dt.onEdge}}"></dc-import>
+    </section>
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #4A5465">
+      <span>→ Chiều chuyển tiền</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="min-width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid #B5C0CF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>Số giao dịch, khi có từ 2 trở lên</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1D4FC4"></span>Đang chọn</span>
+    </div>
+    <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 18px">Bảng giao dịch</h2>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          <span style="font-size: 14px; color: #4A5465">{{dt.label}}</span>
+          <sc-if value="{{dt.filtered}}"><button class="chip" onClick="{{dt.clear}}">Bỏ lọc ✕</button></sc-if>
+        </div>
+      </div>
+      <div style="overflow: auto; max-height: 380px"><table class="tbl">
+        <thead><tr><th>Mã giao dịch</th><th>Người gửi</th><th>Người nhận</th><th style="text-align: right">Số tiền</th><th>Thời điểm</th></tr></thead>
+        <tbody><sc-for list="{{dt.rows}}" as="r"><tr><td style="color: #4A5465">{{r.ma}}</td><td style="font-weight: 600">{{r.gui}}</td><td style="font-weight: 600">{{r.nhan}}</td><td style="text-align: right; font-weight: 600">{{r.tien}}</td><td style="color: #4A5465">{{r.tg}}</td></tr></sc-for></tbody>
+      </table></div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{is.hieunang}}">
+    <section class="card" style="padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+      <span style="font-size: 15px">Đo ở {{hn.quyMo}} giao dịch mô phỏng, mất khoảng 15–30 giây</span>
+      <button onClick="{{hn.chay}}" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{hn.btnBg}}; color: #FFFFFF; font-size: 15px; font-weight: 600">{{hn.btn}}</button>
+    </section>
+    <sc-if value="{{hn.co}}">
+      <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-size: 18px">Thời gian chạy (mili giây)</h2>
+          <span style="font-size: 13px; font-weight: 600; color: {{hn.cungMau}}">{{hn.cung}}</span>
+        </div>
+        <div style="overflow-x: auto"><table class="tbl">
+          <thead><tr><th>Thao tác</th><th>Cách làm</th><th>Big-O</th><sc-for list="{{hn.cot}}" as="c"><th style="text-align: right">{{c}}</th></sc-for></tr></thead>
+          <tbody><sc-for list="{{hn.dong}}" as="r"><tr>
+            <td style="font-weight: 600">{{r.thaoTac}}</td>
+            <td><span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{r.mau}}"></span>{{r.cach}}</span></td>
+            <td>{{r.bigO}}</td>
+            <sc-for list="{{r.gt}}" as="v"><td style="text-align: right; font-weight: {{r.dam}}">{{v}}</td></sc-for>
+          </tr></sc-for></tbody>
+        </table></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{hn.nhanh}}" as="x"><span style="padding: 8px 12px; border-radius: 10px; background: #EAF7EF; color: #1F5C38; font-size: 13px">{{x}}</span></sc-for>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5A6475; line-height: 1.55">Dữ liệu tăng 10 lần: O(n) và O(V+E) chậm đi khoảng 10–20 lần, còn O(n²) và O(V·E) chậm đi khoảng 100 lần hoặc hơn.</p>
+      </section>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{is.venhom}}">
+    <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px">{{nhom.ten}} · {{nhom.deTai}}</h2>
+      <div style="overflow-x: auto"><table class="tbl">
+        <thead><tr><th>MSSV</th><th>Họ tên</th><th>Vai trò</th><th>Phần phụ trách</th><th style="text-align: right">% đóng góp</th></tr></thead>
+        <tbody><sc-for list="{{nhom.thanhVien}}" as="m"><tr><td>{{m.mssv}}</td><td style="font-weight: 600">{{m.ho_ten}}</td><td>{{m.vai_tro}}</td><td style="white-space: normal">{{m.phan_cong}}</td><td style="text-align: right">{{m.dong_gop}}</td></tr></sc-for></tbody>
+      </table></div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3A4454">{{nhom.viecChung}}</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{nhom.lienKet}}" as="l"><a class="chip" href="{{l.url}}" target="_blank" rel="noopener" style="display: flex; align-items: center; text-decoration: none">{{l.ten}}</a></sc-for></div>
+    </section>
+    <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px">Khai báo sử dụng AI</h2>
+      <div style="overflow-x: auto"><table class="tbl">
+        <thead><tr><th>Công cụ</th><th>Mục đích</th><th>Phần có hỗ trợ</th></tr></thead>
+        <tbody><sc-for list="{{nhom.ai}}" as="a"><tr><td style="font-weight: 600">{{a.cong_cu}}</td><td style="white-space: normal">{{a.muc_dich}}</td><td style="white-space: normal">{{a.phan}}</td></tr></sc-for></tbody>
+      </table></div>
+    </section>
+  </sc-if>
+</main>
+</div>
+`;
+const TPL_GRAPH_SRC = `
+<div role="img" aria-label="Sơ đồ mạng lưới: mỗi vòng tròn là một tài khoản, mũi tên chỉ chiều chuyển tiền" style="position: relative; width: {{w}}px; height: {{h}}px; background: #FBFCFE; border-radius: 16px; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; box-sizing: border-box; background-image: radial-gradient(#E3E8EF 1px, transparent 1px); background-size: 22px 22px">
+  <sc-for list="{{edges}}" as="e">
+    <div style="position: absolute; left: {{e.x}}px; top: {{e.y}}px; width: {{e.len}}px; height: {{e.th}}px; background: {{e.color}}; transform-origin: 0 50%; transform: rotate({{e.deg}}deg); border-radius: 3px; pointer-events: none"></div>
+    <div style="position: absolute; left: {{e.ax}}px; top: {{e.ay}}px; width: 0; height: 0; border-left: 11px solid {{e.mau}}; border-top: 6px solid transparent; border-bottom: 6px solid transparent; transform-origin: 11px 6px; transform: rotate({{e.degMui}}deg); pointer-events: none"></div>
+  </sc-for>
+  <sc-if value="{{labels}}">
+    <sc-for list="{{edges}}" as="e">
+      <button onClick="{{e.pick}}" aria-label="{{e.aria}}" title="{{e.aria}}" style="position: absolute; left: {{e.mx}}px; top: {{e.my}}px; transform: translate(-50%, -50%); min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; border: 1.5px solid {{e.lbd}}; background: {{e.lbg}}; color: {{e.lfg}}; font-family: inherit; font-size: 11px; font-weight: 700; line-height: 20px; cursor: pointer; box-shadow: {{e.bong}}">{{e.count}}</button>
+    </sc-for>
+  </sc-if>
+  <sc-for list="{{nodes}}" as="n">
+    <button onClick="{{n.pick}}" aria-label="Tài khoản {{n.id}}" title="{{n.id}}" style="position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid {{n.bd}}; background: {{n.bg}}; color: {{n.fg}}; box-shadow: {{n.ring}}; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1">
+      <span style="font-size: 8px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.8">TK</span>
+      <span style="font-size: 12px; font-weight: 700; margin-top: 2px">{{n.short}}</span>
+      <sc-if value="{{n.hasBadge}}"><span style="position: absolute; top: -7px; right: -9px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #1E2430; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; box-sizing: border-box">{{n.badge}}</span></sc-if>
+    </button>
+  </sc-for>
+  <sc-if value="{{empty}}">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5A6475">Chưa có tài khoản để hiển thị</div>
+  </sc-if>
+</div>
+`;
 
 const ICON = {
   nap: 'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
@@ -59,10 +631,6 @@ const EDGE = {
   dfs: { c: '#2F6FED', th: 3.5, lbg: '#2F6FED', lbd: '#1D4FC4', lfg: '#FFFFFF' },
   dim: { c: '#D7DDE5', th: 1.6, lbg: '#F4F6F9', lbd: '#DDE2EA', lfg: '#5A6475' }
 };
-const SAMPLE = {
-  nodes: [['TK0045', 0, 0, 'sel'], ['TK0187', 2, -0.4, 'hi'], ['TK0233', 4, 0.6, 'hi'], ['TK0391', 3, 2.4, 'base'], ['TK0912', 0.8, 2.2, 'base']].map(([id, x, y, tone]) => ({ id, x, y, tone })),
-  edges: [['TK0045', 'TK0187', 2, 'hi'], ['TK0187', 'TK0233', 2, 'hi'], ['TK0233', 'TK0391', 1, 'base'], ['TK0391', 'TK0912', 1, 'base'], ['TK0912', 'TK0045', 1, 'dim']].map(([a, b, count, tone]) => ({ a, b, count, tone }))
-};
 const r1 = (v) => Math.round(v * 10) / 10;
 
 // ---- Mũi tên cong: dùng khi đường thẳng từ A tới B đi đè lên một tài khoản khác nằm giữa
@@ -112,8 +680,7 @@ function chonDoPhinh(A, B, cacNutKhac, w, h) {
 class Component extends DCLogic {
   renderVals() {
     const w = this.props.w ?? 900, h = this.props.h ?? 430, pad = 40;
-    const demo = !this.props.nodes;
-    const nodes = this.props.nodes ?? SAMPLE.nodes, edges = this.props.edges ?? SAMPLE.edges;
+    const nodes = this.props.nodes ?? [], edges = this.props.edges ?? [];
     if (!nodes.length) return { w, h, edges: [], nodes: [], labels: false, empty: true };
     const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
     const minX = Math.min(...xs), minY = Math.min(...ys);
@@ -123,7 +690,7 @@ class Component extends DCLogic {
     const P = {};
     nodes.forEach((n) => { P[n.id] = [offX + (n.x - minX) * k, offY + (n.y - minY) * k]; });
     const pairs = new Set(edges.map((e) => e.a + '|' + e.b));
-    const coNhan = demo ? true : !!this.props.labels;
+    const coNhan = !!this.props.labels;
     const E = edges.filter((e) => P[e.a] && P[e.b]).flatMap((e) => {
       const [x0, y0] = P[e.a], [x1, y1] = P[e.b];
       if (!coNhan) {
@@ -220,7 +787,7 @@ function renderNode(n, scope, parent, svg) {
   if (tag === 'dc-import') {
     const props = {};
     for (const a of n.attributes) {
-      if (a.name === 'name' || a.name.startsWith('hint-')) continue;
+      if (a.name === 'name') continue;
       props[a.name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = attrVal(a.value, scope);
     }
     renderChildren(TPL.graph, [new GraphComponent(props).renderVals()], parent, svg);
@@ -395,7 +962,6 @@ function xayView() {
   base.tgGhiChu = theoTg ? 'Chỉ đi tiếp bằng giao dịch xảy ra sau lúc tiền tới' : '';
   const ngayGio = (t) => String(t || '').slice(0, 16);
   const nhomDs = (kq.nhom && kq.nhom.nhom) || [];
-  const nhomCua = (id) => nhomDs.find((x) => x.tai_khoan.includes(id));
 
   // ---- Tài khoản liên quan (kết quả thuat_toan.tim_lien_he)
   // Lịch sử tra cứu: mỗi lần chuyển sang tài khoản khác thì nhớ tài khoản đang xem để quay lại được
@@ -489,9 +1055,8 @@ function xayView() {
       })(), onNode: onB };
   } else if (dd && !dd.ma_loi && dd.a && dd.b) {
     const msg = dd.thong_bao + (dd.co_duong_nguoc ? ' Lưu ý: có đường theo chiều ngược lại, từ ' + dd.b + ' đến ' + dd.a + '.' : '');
-    const show = false;  // không có đường thì không có kết quả BFS để vẽ
-    base.dd = { ok: false, err: true, msg, bg: '#F5F7FA', bd: '#E3E8EF', fg: '#1E2430', showGraph: show,
-      g: show ? view([...new Set([...nhomCua(dd.a).tai_khoan, ...nhomCua(dd.b).tai_khoan])], (id) => id === dd.a || id === dd.b ? 'sel' : 'dim', () => 'dim') : null, onNode: onB };
+    // không có đường thì chỉ hiện thông báo, không vẽ sơ đồ
+    base.dd = { ok: false, err: true, msg, bg: '#F5F7FA', bd: '#E3E8EF', fg: '#1E2430', showGraph: false };
   }
 
   // ---- Nhóm tài khoản (kết quả thuat_toan.nhom_lien_ket — DFS)

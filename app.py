@@ -6,6 +6,7 @@ Triển khai công khai (khuyến khích): Streamlit Community Cloud, trỏ tớ
 
 Quy tắc: app.py KHÔNG chứa giải thuật — chỉ nhận thao tác từ giao diện, gọi thuat_toan.py
 và gửi kết quả sang giao diện (giao_dien/giao_dien.js, chỉ làm nhiệm vụ hiển thị).
+Tên thành viên, phân công và khai báo AI nằm ở thong_tin_nhom.py.
 """
 import base64
 import os
@@ -14,35 +15,17 @@ from datetime import datetime
 import streamlit as st
 
 import thuat_toan as tt
+from thong_tin_nhom import THONG_TIN_NHOM
 
 THU_MUC = os.path.dirname(os.path.abspath(__file__))
-TEN_DE_TAI = "Mô hình hóa và tra cứu quan hệ chuyển tiền giữa các tài khoản"
-THONG_TIN_NHOM = {                                   # <- nhóm sửa phần này nếu có thay đổi
-    "ten_nhom": "Nhóm 8 – Lớp BAF713_2611_1_D01",
-    "de_tai": "Đề tài 30",
-    "thanh_vien": [
-        {"mssv": "031041250052", "ho_ten": "Huỳnh Kim Ngân", "vai_tro": "Nhóm trưởng", "phan_cong": "Phân công công việc cho nhóm; tìm tài liệu về BFS và DFS; góp ý phần phân tích đề bài; thiết kế giao diện mẫu; viết báo cáo", "dong_gop": "20%"},
-        {"mssv": "031041250036", "ho_ten": "Nguyễn Thuỳ Thiên Lan", "vai_tro": "Thành viên", "phan_cong": "Viết tài liệu mô tả hệ thống gồm chức năng, đầu vào và đầu ra; làm bài PowerPoint; phối hợp tìm hiểu và hướng dẫn BFS", "dong_gop": "20%"},
-        {"mssv": "031041250023", "ho_ten": "Thái Hoàng Thu Huệ", "vai_tro": "Thành viên", "phan_cong": "Tìm hiểu và hướng dẫn DFS cho nhóm; chia ứng dụng thành các module; phối hợp viết báo cáo", "dong_gop": "20%"},
-        {"mssv": "031041250054", "ho_ten": "Nguyễn Diệu Ngân", "vai_tro": "Thành viên", "phan_cong": "Tìm hiểu và hướng dẫn BFS cho nhóm; phân tích đề bài, xác định bài toán và yêu cầu nộp; phối hợp làm video", "dong_gop": "20%"},
-        {"mssv": "031041250046", "ho_ten": "Nguyễn Ngọc Trà Mi", "vai_tro": "Thành viên", "phan_cong": "Thiết kế các module dùng chung; làm video; phối hợp tìm hiểu và hướng dẫn DFS", "dong_gop": "20%"},
-    ],
-    "viec_chung": "Cả nhóm cùng làm: chọn đề tài, thống nhất phạm vi, xây dựng ứng dụng cùng AI, đưa web lên mạng và kiểm thử.",
-    "lien_ket": [
-        {"ten": "GitHub", "url": "https://github.com/huynhkimngan01062007/Do_an_Cau_truc_du_lieu_va_giai_thuat"},
-        {"ten": "Colab (cập nhật sau)", "url": "#"}, {"ten": "Video demo (cập nhật sau)", "url": "#"},
-    ],
-    "khai_bao_ai": [
-        {"cong_cu": "Claude (Anthropic) – Claude Opus 5.5", "muc_dich": "Thiết kế giao diện (mockup), gợi ý cấu trúc và cài đặt mã nguồn, viết ca kiểm thử, dựng khung báo cáo", "phan": "thuat_toan.py, app.py, giao_dien/, test_thuat_toan.py, notebook, khung báo cáo", "kiem_chung": "[Nhóm ghi rõ: đã chạy lại notebook, tự tính tay BFS/DFS trên dữ liệu mẫu, đã sửa những gì]"},
-    ],
-}
 TEP_MAU = {"mau": "giao_dich_mau.csv", "loi": "giao_dich_co_loi.csv", "thieu": "giao_dich_thieu_cot.csv"}
-GIOI_HAN_MB = 5  # giới hạn kích thước tệp tải lên
+GIOI_HAN_MB = 5  # giới hạn kích thước tệp tải lên (giống maxUploadSize trong .streamlit/config.toml)
 
 st.set_page_config(page_title="Tra cứu chuyển tiền · Đề tài 30", page_icon="💸", layout="wide",
                    initial_sidebar_state="collapsed")
 st.markdown("""<style>
-header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {display: none !important;}
+header[data-testid="stHeader"], #MainMenu, footer,
+[data-testid="stToolbar"], [data-testid="stDecoration"] {display: none !important;}
 .stApp {background: #F5F7FA;}
 .block-container, [data-testid="stMainBlockContainer"] {padding: 0 !important; max-width: 100% !important;}
 </style>""", unsafe_allow_html=True)
@@ -332,4 +315,5 @@ def khong_lam_gi():
     return None
 
 
-tao_giao_dien(doc_tep_giao_dien("giao_dien.css"), doc_tep_giao_dien("giao_dien.js"))(key="giao_dien", data=lam_sach(du_lieu_gui), on_yeu_cau_change=khong_lam_gi)
+giao_dien = tao_giao_dien(doc_tep_giao_dien("giao_dien.css"), doc_tep_giao_dien("giao_dien.js"))
+giao_dien(key="giao_dien", data=lam_sach(du_lieu_gui), on_yeu_cau_change=khong_lam_gi)

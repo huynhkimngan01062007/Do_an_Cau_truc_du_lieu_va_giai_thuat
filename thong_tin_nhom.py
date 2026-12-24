@@ -1,0 +1,69 @@
+"""thong_tin_nhom.py — Thông tin hiện ở màn "Về nhóm & khai báo AI".
+Nhóm chỉ cần sửa tệp này khi đổi phân công, thêm liên kết hoặc cập nhật khai báo AI."""
+
+# Liên kết hiện thành nút. Có link Colab hoặc video thì thêm một dòng, ví dụ:
+#     {"ten": "Video thuyết trình", "url": "https://..."},
+LIEN_KET = [
+    {"ten": "GitHub", "url": "https://github.com/huynhkimngan01062007/Do_an_Cau_truc_du_lieu_va_giai_thuat"},
+]
+
+THANH_VIEN = [
+    {
+        "mssv": "031041250052",
+        "ho_ten": "Huỳnh Kim Ngân",
+        "vai_tro": "Nhóm trưởng",
+        "phan_cong": "Phân công công việc cho nhóm; tìm tài liệu về BFS và DFS; "
+                     "góp ý phần phân tích đề bài; thiết kế giao diện mẫu; viết báo cáo",
+        "dong_gop": "20%",
+    },
+    {
+        "mssv": "031041250036",
+        "ho_ten": "Nguyễn Thuỳ Thiên Lan",
+        "vai_tro": "Thành viên",
+        "phan_cong": "Viết tài liệu mô tả hệ thống gồm chức năng, đầu vào và đầu ra; "
+                     "làm bài PowerPoint; phối hợp tìm hiểu và hướng dẫn BFS",
+        "dong_gop": "20%",
+    },
+    {
+        "mssv": "031041250023",
+        "ho_ten": "Thái Hoàng Thu Huệ",
+        "vai_tro": "Thành viên",
+        "phan_cong": "Tìm hiểu và hướng dẫn DFS cho nhóm; chia ứng dụng thành các module; "
+                     "phối hợp viết báo cáo",
+        "dong_gop": "20%",
+    },
+    {
+        "mssv": "031041250054",
+        "ho_ten": "Nguyễn Diệu Ngân",
+        "vai_tro": "Thành viên",
+        "phan_cong": "Tìm hiểu và hướng dẫn BFS cho nhóm; phân tích đề bài, xác định bài toán và yêu cầu nộp; "
+                     "phối hợp làm video",
+        "dong_gop": "20%",
+    },
+    {
+        "mssv": "031041250046",
+        "ho_ten": "Nguyễn Ngọc Trà Mi",
+        "vai_tro": "Thành viên",
+        "phan_cong": "Thiết kế các module dùng chung; làm video; phối hợp tìm hiểu và hướng dẫn DFS",
+        "dong_gop": "20%",
+    },
+]
+
+KHAI_BAO_AI = [
+    {
+        "cong_cu": "Claude (Anthropic) – Claude Opus 5.5",
+        "muc_dich": "Thiết kế giao diện (mockup), gợi ý cấu trúc và cài đặt mã nguồn, viết ca kiểm thử, "
+                    "dựng khung báo cáo",
+        "phan": "thuat_toan.py, app.py, giao_dien/, test_thuat_toan.py, notebook, khung báo cáo",
+    },
+]
+
+THONG_TIN_NHOM = {
+    "ten_nhom": "Nhóm 8 – Lớp BAF713_2611_1_D01",
+    "de_tai": "Đề tài 30",
+    "thanh_vien": THANH_VIEN,
+    "viec_chung": "Cả nhóm cùng làm: chọn đề tài, thống nhất phạm vi, xây dựng ứng dụng cùng AI, "
+                  "đưa web lên mạng và kiểm thử.",
+    "lien_ket": LIEN_KET,
+    "khai_bao_ai": KHAI_BAO_AI,
+}
