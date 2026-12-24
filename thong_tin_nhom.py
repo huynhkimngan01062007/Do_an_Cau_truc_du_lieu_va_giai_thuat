@@ -1,10 +1,11 @@
 """thong_tin_nhom.py — Thông tin hiện ở màn "Về nhóm & khai báo AI".
 Nhóm chỉ cần sửa tệp này khi đổi phân công, thêm liên kết hoặc cập nhật khai báo AI."""
 
-# Liên kết hiện thành nút. Có link Colab hoặc video thì thêm một dòng, ví dụ:
+# Liên kết hiện thành nút. Có link video thì thêm một dòng, ví dụ:
 #     {"ten": "Video thuyết trình", "url": "https://..."},
 LIEN_KET = [
     {"ten": "GitHub", "url": "https://github.com/huynhkimngan01062007/Do_an_Cau_truc_du_lieu_va_giai_thuat"},
+    {"ten": "Google Colab", "url": "https://colab.research.google.com/drive/12I4rNSVqgLRNf04kUUuZ3Stoi1IKTFfI"},
 ]
 
 THANH_VIEN = [

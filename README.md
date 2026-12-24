@@ -4,7 +4,8 @@ BAF713 – Cấu trúc dữ liệu & Giải thuật tài chính · BAF713_2611_1
 
 Ứng dụng Streamlit tra cứu quan hệ chuyển tiền: mỗi tài khoản là một đỉnh, mỗi giao dịch là một cạnh có hướng, đồ thị lưu bằng danh sách kề (dict + list). BFS tìm tài khoản liên hệ trong k bước và tuyến ít chặng nhất A → B; DFS phân nhóm tài khoản liên kết. Dữ liệu chỉ là mô phỏng.
 
-Bản chạy trên mạng: https://nhom08-detai30.streamlit.app/
+- Bản chạy trên mạng: https://nhom08-detai30.streamlit.app/
+- Notebook trên Google Colab: https://colab.research.google.com/drive/12I4rNSVqgLRNf04kUUuZ3Stoi1IKTFfI
 
 ## Chạy trên máy
 
