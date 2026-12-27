@@ -1,6 +1,6 @@
 """thuat_toan.py — TẦNG GIẢI THUẬT · Đề tài 30: Mô hình hóa và tra cứu quan hệ chuyển tiền.
 
-Quy tắc (theo mẫu Project cuối kỳ CTDL&GT): mọi cấu trúc dữ liệu và giải thuật nằm ở file này.
+Quy tắc (theo mẫu Project của học phần): mọi cấu trúc dữ liệu và giải thuật nằm ở file này.
 app.py (Streamlit) chỉ gọi hàm và hiển thị kết quả. Notebook Colab dùng lại đúng file này
 để báo cáo, kiểm thử và đo hiệu năng.
 

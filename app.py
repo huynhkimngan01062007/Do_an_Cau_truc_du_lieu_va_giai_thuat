@@ -1,8 +1,8 @@
 """app.py — TẦNG GIAO DIỆN Streamlit · Đề tài 30: Mô hình hóa và tra cứu quan hệ chuyển tiền.
 
 Chạy trên máy:   pip install -r requirements.txt  →  streamlit run app.py
-Chạy trên Colab: xem ô "Chạy Streamlit" (Phần 8) trong notebook.
-Triển khai công khai (khuyến khích): Streamlit Community Cloud, trỏ tới repo GitHub của nhóm.
+Bản đang chạy:   https://nhom08-detai30.streamlit.app/
+Triển khai công khai: Streamlit Community Cloud, trỏ tới repo GitHub của nhóm.
 
 Quy tắc: app.py KHÔNG chứa giải thuật — chỉ nhận thao tác từ giao diện, gọi thuat_toan.py
 và gửi kết quả sang giao diện (giao_dien/giao_dien.js, chỉ làm nhiệm vụ hiển thị).
