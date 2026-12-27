@@ -50,12 +50,18 @@ THANH_VIEN = [
     },
 ]
 
+# Nội dung khai báo AI giống Phần 9 của notebook, sửa ở đây thì nhớ sửa cả notebook.
+MO_DAU_KHAI_BAO_AI = ("Nhóm tự phân tích bài toán, thiết kế và viết chương trình. "
+                      "Claude chỉ được dùng làm công cụ hỗ trợ ở những phần nêu trong bảng.")
+
 KHAI_BAO_AI = [
     {
-        "cong_cu": "Claude (Anthropic) – Claude Opus 5.5",
-        "muc_dich": "Thiết kế giao diện (mockup), gợi ý cấu trúc và cài đặt mã nguồn, viết ca kiểm thử, "
-                    "dựng khung báo cáo",
-        "phan": "thuat_toan.py, app.py, giao_dien/, test_thuat_toan.py, notebook, khung báo cáo",
+        "cong_cu": "Claude",
+        "muc_dich": "Hỗ trợ khi nhóm viết mã nguồn, giao diện và ca kiểm thử",
+        "phan": "Một phần trong thuat_toan.py, app.py, giao_dien/, test_thuat_toan.py",
+        "phan_nhom": "Chọn đề tài, phân tích bài toán, viết tài liệu mô tả chức năng và chia module; "
+                     "tìm hiểu BFS, DFS và giảng lại cho nhau; viết mã nguồn chương trình; "
+                     "thử từng chức năng trên web, phát hiện và xử lý lỗi",
     },
 ]
 
@@ -66,5 +72,6 @@ THONG_TIN_NHOM = {
     "viec_chung": "Cả nhóm cùng làm: chọn đề tài, thống nhất phạm vi, xây dựng ứng dụng cùng AI, "
                   "đưa web lên mạng và kiểm thử.",
     "lien_ket": LIEN_KET,
+    "mo_dau_khai_bao_ai": MO_DAU_KHAI_BAO_AI,
     "khai_bao_ai": KHAI_BAO_AI,
 }
